@@ -6,7 +6,7 @@ Session::checkRight(PluginCreditalertProfile::$rightname, PluginCreditalertProfi
 
 $credit_id = (int) ($_GET['credit_id'] ?? 0);
 if ($credit_id <= 0) {
-    Html::displayErrorAndDie(__('Credit manquant', 'creditalert'));
+    Html::displayErrorAndDie(__('Crédit manquant', 'creditalert'));
 }
 
 $config = PluginCreditalertConfig::getConfig();
@@ -109,32 +109,11 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
         return trim(preg_replace('/\s+/u', ' ', strip_tags($text)));
     };
 
+    // Tâches privées exclues, comme par défaut dans l'export de l'onglet « Consommations par client » : ce fichier
+    // part souvent chez le client.
     $tasksByTicket = [];
-    if (!empty($ticketIds)) {
-        $taskWhere = [
-            'tickets_id' => array_keys($ticketIds),
-        ];
-        if ($DB->fieldExists('glpi_tickettasks', 'is_deleted')) {
-            $taskWhere['is_deleted'] = 0;
-        }
-        foreach ($DB->request([
-            'SELECT' => [
-                'tickets_id',
-                'content',
-            ],
-            'FROM'  => 'glpi_tickettasks',
-            'WHERE' => $taskWhere,
-            'ORDER' => [
-                'tickets_id',
-                'id',
-            ],
-        ]) as $task) {
-            $text = $toPlainText($task['content'] ?? '');
-            if ($text === '') {
-                continue;
-            }
-            $tasksByTicket[(int) $task['tickets_id']][] = $text;
-        }
+    foreach (PluginCreditalertConsumption::getTasksByTicket(array_keys($ticketIds), false) as $taskTicketId => $taskList) {
+        $tasksByTicket[$taskTicketId] = array_column($taskList, 'text');
     }
 
     $entityIdForExport = (int) ($rows[0]['entities_id'] ?? 0);
@@ -310,7 +289,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
 }
 
 Html::header(
-    __('Tickets consommant ce credit', 'creditalert'),
+    __('Tickets imputés sur ce crédit', 'creditalert'),
     $_SERVER['PHP_SELF'],
     'plugins',
     'creditalert',
@@ -330,7 +309,7 @@ echo "<th>" . __('Ticket') . "</th>";
 echo "<th>" . __('Statut') . "</th>";
 echo "<th>" . __('Date du ticket') . "</th>";
 echo "<th>" . __('Date de consommation', 'creditalert') . "</th>";
-echo "<th class='text-end'>" . __('Quantite consommee', 'creditalert') . "</th>";
+echo "<th class='text-end'>" . __('Quantité consommée', 'creditalert') . "</th>";
 echo "</tr></thead><tbody>";
 
 foreach ($tickets as $t) {

@@ -13,11 +13,14 @@ class PluginCreditalertMenu extends CommonGLPI
     {
         $menu = [];
         
-        if (Session::haveRight(PluginCreditalertProfile::$rightname, PluginCreditalertProfile::RIGHT_CONFIG)) {
+        // Écrans ouverts avec « Voir les crédits » ; le lien de configuration demande en plus « Gérer la configuration ».
+        if (Session::haveRight(PluginCreditalertProfile::$rightname, PluginCreditalertProfile::RIGHT_READ)) {
             $menu['title'] = self::getMenuName();
             $menu['page'] = '/plugins/creditalert/front/creditlist.php';
             $menu['links']['search'] = '/plugins/creditalert/front/creditlist.php';
-            $menu['links']['config'] = '/plugins/creditalert/front/config.form.php';
+            if (Session::haveRight(PluginCreditalertProfile::$rightname, PluginCreditalertProfile::RIGHT_CONFIG)) {
+                $menu['links']['config'] = '/plugins/creditalert/front/config.form.php';
+            }
             $menu['icon'] = self::getIcon();
         }
 

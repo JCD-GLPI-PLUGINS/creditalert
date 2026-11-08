@@ -3,8 +3,8 @@
   <name>creditalert</name>
   <display>Gestion des crédits</display>
   <version>1.2.3</version>
-  <author>CreditAlert</author>
-  <homepage>https://github.com/pluginsGLPI/creditalert</homepage>
+  <author>REINERT Joris</author>
+  <homepage>https://lrydark.github.io/creditalert/</homepage>
   <license>GPLv3</license>
   <minGlpiVersion>11.0.0</minGlpiVersion>
   <maxGlpiVersion>11.0.99</maxGlpiVersion>

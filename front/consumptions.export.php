@@ -92,40 +92,7 @@ $toPlainText = static function ($value): string {
     return trim(preg_replace('/\s+/u', ' ', strip_tags($text)));
 };
 
-$tasksByTicket = [];
-if (!empty($ticketIds)) {
-    $taskWhere = [
-        'tickets_id' => array_keys($ticketIds),
-    ];
-    if ($DB->fieldExists('glpi_tickettasks', 'is_deleted')) {
-        $taskWhere['is_deleted'] = 0;
-    }
-    if (!$includePrivateTasks) {
-        $taskWhere['is_private'] = 0;
-    }
-    foreach ($DB->request([
-        'SELECT' => [
-            'tickets_id',
-            'content',
-            'is_private',
-        ],
-        'FROM'  => 'glpi_tickettasks',
-        'WHERE' => $taskWhere,
-        'ORDER' => [
-            'tickets_id',
-            'id',
-        ],
-    ]) as $task) {
-        $text = $toPlainText($task['content'] ?? '');
-        if ($text === '') {
-            continue;
-        }
-        $tasksByTicket[(int) $task['tickets_id']][] = [
-            'text'       => $text,
-            'is_private' => (int) ($task['is_private'] ?? 0) === 1,
-        ];
-    }
-}
+$tasksByTicket = PluginCreditalertConsumption::getTasksByTicket(array_keys($ticketIds), $includePrivateTasks);
 
 $normalize = static function ($value): string {
     $text = html_entity_decode((string) $value, ENT_QUOTES, 'UTF-8');

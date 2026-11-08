@@ -11,7 +11,7 @@ class PluginCreditalertAlertTask extends CommonDBTM
     {
         if ($name === 'creditalert') {
             return [
-                'description' => __('Scan credits and notify when thresholds are reached', 'creditalert'),
+                'description' => __('Surveille les crédits et envoie une alerte quand un seuil est atteint', 'creditalert'),
             ];
         }
         return [];
@@ -39,18 +39,19 @@ class PluginCreditalertAlertTask extends CommonDBTM
         return self::runAlerts($task);
     }
 
-    private static function runAlerts(?CronTask $task): int
+    /**
+     * Crédits à signaler : en avertissement ou en dépassement, et actifs. Un crédit désactivé dans le plugin Crédit
+     * ne se consomme plus : pas d'alerte. Un crédit expiré a le statut EXPIRED : pas d'alerte non plus.
+     */
+    public static function getAlertCandidates(): array
     {
         /** @var DBmysql $DB */
         global $DB;
 
-        if (!$DB->tableExists(self::NOTIFICATION_TABLE)) {
-            return 1;
-        }
-
         PluginCreditalertConfig::ensureViews();
 
-        $rows = $DB->request([
+        $rows = [];
+        foreach ($DB->request([
             'SELECT' => [
                 'id',
                 'entities_id',
@@ -63,11 +64,24 @@ class PluginCreditalertAlertTask extends CommonDBTM
                 'end_date',
             ],
             'FROM'   => 'glpi_plugin_creditalert_vcredits',
-            'WHERE'  => ['status' => ['WARNING', 'OVER']],
-        ]);
+            'WHERE'  => ['status' => ['WARNING', 'OVER'], 'is_active' => 1],
+        ]) as $row) {
+            $rows[] = $row;
+        }
+        return $rows;
+    }
+
+    private static function runAlerts(?CronTask $task): int
+    {
+        /** @var DBmysql $DB */
+        global $DB;
+
+        if (!$DB->tableExists(self::NOTIFICATION_TABLE)) {
+            return 1;
+        }
 
         $sent = 0;
-        foreach ($rows as $credit) {
+        foreach (self::getAlertCandidates() as $credit) {
             $recipients = PluginCreditalertConfig::getRecipientsForEntity((int) $credit['entities_id']);
             if (empty($recipients)) {
                 continue;

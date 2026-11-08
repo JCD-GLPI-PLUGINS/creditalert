@@ -53,7 +53,7 @@ class PluginCreditalertCreditItem extends CommonDBTM
             'id'            => $baseId + 1,
             'table'         => self::getTable(),
             'field'         => 'client_label',
-            'name'          => __('Client / Libelle', 'creditalert'),
+            'name'          => __('Client / Libellé', 'creditalert'),
             'datatype'      => 'text',
             'itemtype'      => $itemtype,
         ];
@@ -73,7 +73,7 @@ class PluginCreditalertCreditItem extends CommonDBTM
             'id'            => $baseId + 3,
             'table'         => self::getTable(),
             'field'         => 'quantity_sold',
-            'name'          => __('Quantite vendue', 'creditalert'),
+            'name'          => __('Quantité vendue', 'creditalert'),
             'datatype'      => 'number',
             'itemtype'      => $itemtype,
         ];
@@ -82,7 +82,7 @@ class PluginCreditalertCreditItem extends CommonDBTM
             'id'            => $baseId + 4,
             'table'         => self::getTable(),
             'field'         => 'quantity_used',
-            'name'          => __('Quantite consommee', 'creditalert'),
+            'name'          => __('Quantité consommée', 'creditalert'),
             'datatype'      => 'number',
             'itemtype'      => $itemtype,
         ];
@@ -107,7 +107,7 @@ class PluginCreditalertCreditItem extends CommonDBTM
                 'OK'       => __('OK', 'creditalert'),
                 'WARNING'  => __('Avertissement', 'creditalert'),
                 'OVER'     => __('Surconsommation', 'creditalert'),
-                'EXPIRED'  => __('Expire', 'creditalert'),
+                'EXPIRED'  => __('Expiré', 'creditalert'),
             ],
         ];
 
@@ -184,7 +184,7 @@ class PluginCreditalertCreditItem extends CommonDBTM
             'OK'       => __('OK', 'creditalert'),
             'WARNING'  => __('Avertissement', 'creditalert'),
             'OVER'     => __('Surconsommation', 'creditalert'),
-            'EXPIRED'  => __('Expire', 'creditalert'),
+            'EXPIRED'  => __('Expiré', 'creditalert'),
         ];
         $label = $labels[$status] ?? $status;
         return "<span class='badge $class' data-status='{$status}' {$style}>{$label}</span>";

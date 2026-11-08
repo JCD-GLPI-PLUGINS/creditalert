@@ -8,7 +8,7 @@ class PluginCreditalertConfig extends CommonDBTM
     public static function getTypeName($nb = 0)
     {
         // Texte simple : GLPI l'échappe dans ses messages (« Élément modifié : … ») ; l'icône est dans l'onglet.
-        return __('Configuration des alertes de credit', 'creditalert');
+        return __('Configuration de la gestion des crédits', 'creditalert');
     }
 
     public static function getTable($classname = null)
@@ -75,7 +75,7 @@ class PluginCreditalertConfig extends CommonDBTM
             $item->getType() == 'Config'
             && Session::haveRight(PluginCreditalertProfile::$rightname, PluginCreditalertProfile::RIGHT_CONFIG)
         ) {
-            return self::createTabEntry(__('Configuration des alertes de credit', 'creditalert'), 0, null, 'fa-solid fa-sliders');
+            return self::createTabEntry(__('Configuration de la gestion des crédits', 'creditalert'), 0, null, 'fa-solid fa-sliders');
         }
         return '';
     }
@@ -109,7 +109,7 @@ class PluginCreditalertConfig extends CommonDBTM
 
         if (empty($rows)) {
             return "<div class='alert alert-info mb-0'>"
-                . htmlescape(__('Aucun seuil par entite defini.', 'creditalert'))
+                . htmlescape(__('Aucun seuil par entité défini.', 'creditalert'))
                 . "</div>";
         }
 
@@ -118,14 +118,14 @@ class PluginCreditalertConfig extends CommonDBTM
         $html .= "<thead><tr>";
         $html .= "<th>" . htmlescape(Entity::getTypeName(1)) . "</th>";
         $html .= "<th>" . htmlescape(__('Seuil', 'creditalert')) . "</th>";
-        $html .= "<th>" . htmlescape(__('Emails', 'creditalert')) . "</th>";
+        $html .= "<th>" . htmlescape(__('Destinataires', 'creditalert')) . "</th>";
         $html .= "<th class='text-end'>" . htmlescape(__('Actions')) . "</th>";
         $html .= "</tr></thead><tbody>";
 
         foreach ($rows as $row) {
             $eid = (int) $row['entities_id'];
             $isInherit = $row['alert_threshold'] === null || $row['alert_threshold'] === '';
-            $thrLabel = $isInherit ? __('Herite', 'creditalert') : (intval($row['alert_threshold']) . '%');
+            $thrLabel = $isInherit ? __('Hérité', 'creditalert') : (intval($row['alert_threshold']) . '%');
             $thrAttr = $isInherit ? '' : (string) intval($row['alert_threshold']);
             $emails = (string) ($row['notification_emails'] ?? '');
             $name = (string) Dropdown::getDropdownName('glpi_entities', $eid);

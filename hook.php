@@ -73,7 +73,7 @@ function plugin_creditalert_timeline_actions(array $params): void
             'width'         => 1500,
             'height'        => 750,
             'dialog_class'  => 'modal-xl',
-            'title'         => __('Reaffecter credit', 'creditalert'),
+            'title'         => __('Réaffecter le crédit', 'creditalert'),
             'reloadonclose' => true,
             'display'       => false,
         ]);
@@ -191,7 +191,7 @@ function plugin_creditalert_timeline_actions(array $params): void
         CSS;
 
         $buttonId = 'creditalert_reassign_btn_' . $ticketId;
-        $label = Html::entities_deep(__('Reaffecter credit', 'creditalert'));
+        $label = Html::entities_deep(__('Réaffecter le crédit', 'creditalert'));
         echo "<style id='creditalert_modal_css'>{$modalCss}</style>";
         echo $modal;
         echo "<li class='creditalert-timeline-action'>";

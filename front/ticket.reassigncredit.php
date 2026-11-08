@@ -10,12 +10,12 @@ global $CFG_GLPI;
 
 $ticketId = (int) ($_GET['tickets_id'] ?? ($_POST['tickets_id'] ?? 0));
 if ($ticketId <= 0) {
-    Html::displayErrorAndDie(__('Missing ticket.', 'creditalert'));
+    Html::displayErrorAndDie(__('Ticket manquant.', 'creditalert'));
 }
 
 $ticket = new Ticket();
 if (!$ticket->getFromDB($ticketId)) {
-    Html::displayErrorAndDie(__('Ticket not found.', 'creditalert'));
+    Html::displayErrorAndDie(__('Ticket introuvable.', 'creditalert'));
 }
 
 $canedit = false;
@@ -34,7 +34,7 @@ if (!$canedit) {
 
 $plugin = new Plugin();
 if (!$plugin->isInstalled('credit') || !$plugin->isActivated('credit')) {
-    Html::displayErrorAndDie(__('Credit plugin is required.', 'creditalert'));
+    Html::displayErrorAndDie(__('Le plugin Crédit est nécessaire.', 'creditalert'));
 }
 
 $config = PluginCreditalertConfig::getConfig();
@@ -136,10 +136,10 @@ if (isset($_POST['reassign'])) {
     $selected = array_values(array_filter(array_map('intval', $selected)));
 
     if ($newCreditId <= 0) {
-        $errors[] = __('Please select a credit.', 'creditalert');
+        $errors[] = __('Veuillez sélectionner un crédit.', 'creditalert');
     }
     if (empty($selected)) {
-        $errors[] = __('No consumption selected.', 'creditalert');
+        $errors[] = __('Aucune consommation sélectionnée.', 'creditalert');
     }
 
     if (empty($errors)) {
@@ -169,7 +169,7 @@ if (isset($_POST['reassign'])) {
         ])->current();
 
         if ((int) ($creditExists['count'] ?? 0) === 0) {
-            $errors[] = __('Target credit not found.', 'creditalert');
+            $errors[] = __('Crédit cible introuvable, inactif ou expiré.', 'creditalert');
         } else {
             $result = $DB->update(
                 $consumptionTable,
@@ -181,17 +181,17 @@ if (isset($_POST['reassign'])) {
             );
 
             if ($result) {
-                Session::addMessageAfterRedirect(__('Credit reassigned.', 'creditalert'), true, INFO);
+                Session::addMessageAfterRedirect(__('Crédit réaffecté.', 'creditalert'), true, INFO);
                 Html::redirect($baseUrl);
             } else {
-                $errors[] = __('Reassign failed.', 'creditalert');
+                $errors[] = __('La réaffectation a échoué.', 'creditalert');
             }
         }
     }
 }
 
 Html::header(
-    __('Reaffecter credit', 'creditalert'),
+    __('Réaffecter le crédit', 'creditalert'),
     $_SERVER['PHP_SELF'],
     'plugins',
     'creditalert',
@@ -241,7 +241,7 @@ foreach ($DB->request([
 }
 
 if (empty($rows)) {
-    echo "<div class='alert alert-warning'>" . __('No consumption found for this ticket.', 'creditalert') . "</div>";
+    echo "<div class='alert alert-warning'>" . __('Aucune consommation sur ce ticket.', 'creditalert') . "</div>";
     echo "</div></div>";
     Html::footer();
     exit;
@@ -258,10 +258,10 @@ echo "<div class='table-responsive mb-3'>";
 echo "<table class='table table-hover'>";
 echo "<thead><tr>";
 echo "<th style='width: 30px;'><input type='checkbox' id='creditalert_check_all' checked></th>";
-echo "<th>" . __('Credit', 'creditalert') . "</th>";
+echo "<th>" . __('Crédit', 'creditalert') . "</th>";
 echo "<th>" . __('Date de consommation', 'creditalert') . "</th>";
 echo "<th>" . __('User') . "</th>";
-echo "<th class='text-end'>" . __('Quantite consommee', 'creditalert') . "</th>";
+echo "<th class='text-end'>" . __('Quantité consommée', 'creditalert') . "</th>";
 echo "</tr></thead><tbody>";
 
 $showuserlink = Session::haveRight('user', READ) ? 1 : 0;
@@ -407,7 +407,7 @@ foreach ($DB->request([
 }
 
 echo "<div class='mb-3 creditalert-reassign-credit-wrapper'>";
-echo "<label class='form-label mb-1'>" . __('Nouveau credit', 'creditalert') . "</label>";
+echo "<label class='form-label mb-1'>" . __('Nouveau crédit', 'creditalert') . "</label>";
 $selectId = 'creditalert_new_credit_' . mt_rand();
 $selectIdClean = Html::cleanId($selectId);
 echo "<select name='new_credit_id' id='{$selectIdClean}' class='form-select' style='width: 100%'>";
@@ -429,12 +429,12 @@ foreach ($credits as $creditId => $credit) {
 }
 echo "</select>";
 if (empty($credits)) {
-    echo "<div class='alert alert-warning mt-2'>" . __('No active credit found for ticket entity.', 'creditalert') . "</div>";
+    echo "<div class='alert alert-warning mt-2'>" . __('Aucun crédit actif et non expiré pour l\'entité du ticket.', 'creditalert') . "</div>";
 }
 echo "</div>";
 
-$labelBegin = json_encode(__('Debut', 'creditalert'));
-$labelConsumed = json_encode(__('Consomme', 'creditalert'));
+$labelBegin = json_encode(__('Début', 'creditalert'));
+$labelConsumed = json_encode(__('Consommé', 'creditalert'));
 $js = <<<JS
 window.creditalertReassignCreditResult = function(item) {
     if (!item.id) {
@@ -507,7 +507,7 @@ echo Html::jsAdaptDropdown($selectIdClean, [
 ]);
 
 echo "<div class='text-end'>";
-echo Html::submit(__('Reaffecter credit', 'creditalert'), ['name' => 'reassign', 'class' => 'btn btn-primary']);
+echo Html::submit(__('Réaffecter le crédit', 'creditalert'), ['name' => 'reassign', 'class' => 'btn btn-primary']);
 echo "</div>";
 echo "</form>";
 
