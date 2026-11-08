@@ -34,7 +34,7 @@ class PluginCreditalertConsumption extends CommonDBTM
 
     public static function getTypeName($nb = 0)
     {
-        return _n('Consommation de credit', 'Consommations de credit', $nb, 'creditalert');
+        return _n('Consommation de crédit', 'Consommations de crédit', $nb, 'creditalert');
     }
 
     public static function getTable($classname = null)
@@ -94,8 +94,9 @@ class PluginCreditalertConsumption extends CommonDBTM
             'id'       => self::OPT_CREDIT_LABEL,
             'table'    => $table,
             'field'    => 'credit_label',
-            'name'     => __('Credit', 'creditalert'),
-            'datatype' => 'text',
+            'name'     => __('Crédit', 'creditalert'),
+            // « specific » : GLPI passe alors par getSpecificValueToDisplay() (badge « Autre ticket »)
+            'datatype' => 'specific',
             'additionalfields' => ['has_consumption'],
             'itemtype' => $itemtype,
             'massiveaction' => false,
@@ -127,7 +128,7 @@ class PluginCreditalertConsumption extends CommonDBTM
             'id'       => self::OPT_CONSUMED,
             'table'    => $table,
             'field'    => 'consumed',
-            'name'     => __('Quantite consommee', 'creditalert'),
+            'name'     => __('Quantité consommée', 'creditalert'),
             'datatype' => 'number',
             'itemtype' => $itemtype,
             'massiveaction' => false,
@@ -240,6 +241,7 @@ class PluginCreditalertConsumption extends CommonDBTM
 
     public static function getSpecificValueToDisplay($field, $values, array $options = [])
     {
+        $raw = $values;
         if (is_array($values) && !isset($values['name']) && !isset($values['additionalfields'])) {
             $values = current($values);
         }
@@ -266,10 +268,16 @@ class PluginCreditalertConsumption extends CommonDBTM
                 return PluginCreditalertConfig::getEntityShortName((int) $values);
             case 'credit_label':
                 $label = $values['name'] ?? $values['credit_label'] ?? $values ?? '';
-                $additional = $values['additionalfields'] ?? [];
-                if ((int) ($additional['has_consumption'] ?? 1) === 0) {
+                // Lu sur les données d'origine : libellé NULL (ticket sans crédit) = $values remplacé ci-dessus
+                $hasConsumption = is_array($raw)
+                    ? ($raw['additionalfields']['has_consumption'] ?? $raw['has_consumption'] ?? 1)
+                    : 1;
+                if ((int) $hasConsumption === 0) {
                     $badge = __('Autre ticket', 'creditalert');
-                    return "<span class='badge bg-info text-white creditalert-other-ticket'>{$badge}</span>";
+                    if (empty($options['html'])) {
+                        return $badge;
+                    }
+                    return "<span class='badge bg-info text-white creditalert-other-ticket'>" . htmlescape($badge) . "</span>";
                 }
                 return htmlescape($label);
         }
@@ -407,17 +415,21 @@ JS;
         }
 
         $action_prefix = static::class . MassiveAction::CLASS_ACTION_SEPARATOR;
-        $actions[$action_prefix . 'reassigncredit'] = __('Reaffecter credit', 'creditalert');
-        $actions[$action_prefix . 'exportcsv'] = __('Exporter CSV / XLSX', 'creditalert');
+        if (Session::haveRight(self::$rightname, PluginCreditalertProfile::RIGHT_REASSIGN)) {
+            $actions[$action_prefix . 'reassigncredit'] = __('Réaffecter le crédit', 'creditalert');
+        }
+        if (Session::haveRight(self::$rightname, PluginCreditalertProfile::RIGHT_READ)) {
+            $actions[$action_prefix . 'exportcsv'] = __('Exporter CSV / XLSX', 'creditalert');
+        }
     }
 
     public function getSpecificMassiveActions($checkitem = null)
     {
         $actions = [];
 
-        if (Session::haveRight(self::$rightname, PluginCreditalertProfile::RIGHT_CONFIG)) {
+        if (Session::haveRight(self::$rightname, PluginCreditalertProfile::RIGHT_REASSIGN)) {
             $actions[static::class . MassiveAction::CLASS_ACTION_SEPARATOR . 'reassigncredit']
-                = __('Reaffecter credit', 'creditalert');
+                = __('Réaffecter le crédit', 'creditalert');
         }
         if (Session::haveRight(self::$rightname, PluginCreditalertProfile::RIGHT_READ)) {
             $actions[static::class . MassiveAction::CLASS_ACTION_SEPARATOR . 'exportcsv']
@@ -431,7 +443,7 @@ JS;
     {
         if ($ma->getAction() === 'exportcsv') {
             echo "<div class='d-flex align-items-center justify-content-center gap-2 mb-3'>";
-            echo "<label class='form-label mb-0'>" . __('Inclure les taches privees', 'creditalert') . "</label>";
+            echo "<label class='form-label mb-0'>" . __('Inclure les tâches privées', 'creditalert') . "</label>";
             Dropdown::showYesNo('include_private_tasks', 0);
             echo "</div>";
             echo "<div class='d-flex align-items-center justify-content-center gap-2 mb-3'>";
@@ -454,40 +466,36 @@ JS;
             return parent::showMassiveActionsSubForm($ma);
         }
 
-        /** @var array $CFG_GLPI */
-        global $CFG_GLPI;
-
         $input = $ma->getInput();
-        $entityId = (int) ($input['entities_id'] ?? ($_POST['entities_id'] ?? ($_GET['entities_id'] ?? 0)));
+        $entityId = (int) ($input['entities_id'] ?? 0);
+        if ($entityId <= 0) {
+            echo "<div class='alert alert-warning'>"
+                . htmlescape(__('Choisissez une seule entité dans le filtre pour réaffecter des consommations.', 'creditalert'))
+                . "</div>";
+            return true;
+        }
 
-        // Entity selector
-        $entityRand = mt_rand();
+        // Même règle que la fenêtre « Réaffecter le crédit » du ticket : crédits actifs et non expirés de l'entité du
+        // filtre et de ses sous-entités.
         echo "<div class='mb-3'>";
-        echo "<label class='form-label mb-1'>" . __('Entite', 'creditalert') . "</label>";
-        Dropdown::show('Entity', [
-            'name'  => 'reassign_entity_id',
-            'value' => $entityId,
-            'rand'  => $entityRand,
-            'width' => '100%',
-        ]);
+        echo "<label class='form-label mb-1'>" . htmlescape(__('Entité', 'creditalert')) . "</label>";
+        echo "<div class='fw-semibold'>"
+            . htmlescape(html_entity_decode((string) Dropdown::getDropdownName('glpi_entities', $entityId), ENT_QUOTES, 'UTF-8'))
+            . " <small class='text-muted fw-normal'>" . htmlescape(__('(et ses sous-entités)', 'creditalert')) . "</small></div>";
         echo "</div>";
 
-        // Credit selector
-        $credits = self::getCreditsForEntity($entityId);
+        $credits = array_filter(self::getCreditsForEntity($entityId), static function (array $credit): bool {
+            return $credit['active'] && !$credit['expired'];
+        });
         echo "<div class='mb-3' id='creditalert_reassign_credit_wrapper'>";
-        echo "<label class='form-label mb-1'>" . __('Nouveau credit', 'creditalert') . "</label>";
-        $selectId = 'creditalert_new_credit_' . mt_rand();
-        $selectIdClean = Html::cleanId($selectId);
+        echo "<label class='form-label mb-1'>" . htmlescape(__('Nouveau crédit', 'creditalert')) . "</label>";
+        $selectIdClean = Html::cleanId('creditalert_new_credit_' . mt_rand());
         echo "<select name='new_credit_id' id='{$selectIdClean}' class='form-select' style='width: 100%'>";
         echo "<option value=''>" . Dropdown::EMPTY_VALUE . "</option>";
         foreach ($credits as $creditId => $credit) {
-            $attr = " data-active='" . ($credit['active'] ? '1' : '0') . "'";
-            $attr .= " data-expired='" . ($credit['expired'] ? '1' : '0') . "'";
+            $attr = '';
             if ($credit['begin_year'] !== '') {
                 $attr .= " data-begin-year='" . htmlescape((string) $credit['begin_year']) . "'";
-            }
-            if ($credit['expire_date'] !== '') {
-                $attr .= " data-expire-date='" . htmlescape((string) $credit['expire_date']) . "'";
             }
             if ($credit['percent'] !== '') {
                 $attr .= " data-percent='" . htmlescape((string) $credit['percent']) . "'";
@@ -495,24 +503,23 @@ JS;
             if (!empty($credit['entity_label'])) {
                 $attr .= " data-entity-label='" . htmlescape((string) $credit['entity_label']) . "'";
             }
-            echo "<option value='" . (int) $creditId . "'{$attr}>";
-            echo htmlescape($credit['label']);
-            echo "</option>";
+            echo "<option value='" . (int) $creditId . "'{$attr}>" . htmlescape((string) $credit['label']) . "</option>";
         }
         echo "</select>";
         if (empty($credits)) {
-            echo "<div class='alert alert-warning mt-2 creditalert-no-credits'>" . __('Aucun credit trouve pour cette entite.', 'creditalert') . "</div>";
+            echo "<div class='alert alert-warning mt-2'>"
+                . htmlescape(__('Aucun crédit actif et non expiré pour cette entité.', 'creditalert')) . "</div>";
         }
         echo "</div>";
 
         static $scriptLoaded = false;
         if (!$scriptLoaded) {
             $scriptLoaded = true;
-            $labelBegin = json_encode(__('Debut', 'creditalert'));
-            $labelExpired = json_encode(__('Expire', 'creditalert'));
+            $labelBegin = json_encode(__('Début', 'creditalert'));
+            $labelExpired = json_encode(__('Expiré', 'creditalert'));
             $labelActive = json_encode(__('Actif', 'creditalert'));
             $labelInactive = json_encode(__('Inactif', 'creditalert'));
-            $labelConsumed = json_encode(__('Consomme', 'creditalert'));
+            $labelConsumed = json_encode(__('Consommé', 'creditalert'));
             $js = <<<JS
 window.creditalertCreditBadgeResult = function(item) {
     if (!item.id) {
@@ -609,71 +616,6 @@ JS;
             'templateSelection' => 'creditalertCreditBadgeSelection',
         ]);
 
-        // JS: reload credits when entity changes
-        $ajaxUrl = json_encode($CFG_GLPI['root_doc'] . '/plugins/creditalert/front/ajax/credits.php');
-        $emptyLabel = json_encode(Dropdown::EMPTY_VALUE);
-        $noCreditLabel = json_encode(__('Aucun credit trouve pour cette entite.', 'creditalert'));
-        $entitySelectId = json_encode('dropdown_reassign_entity_id' . $entityRand);
-        $creditSelectIdJson = json_encode($selectIdClean);
-        $js = <<<JS
-(function() {
-    var entitySelect = document.getElementById({$entitySelectId});
-    if (!entitySelect) return;
-    var onChange = function() {
-        var entityId = entitySelect.value || '0';
-        var creditSelect = document.getElementById({$creditSelectIdJson});
-        if (!creditSelect) return;
-        // Destroy select2 before modifying
-        if (window.jQuery && $(creditSelect).data('select2')) {
-            $(creditSelect).select2('destroy');
-        }
-        creditSelect.innerHTML = '<option value="">' + {$emptyLabel} + '</option>';
-        // Remove old no-credits warning
-        var wrapper = document.getElementById('creditalert_reassign_credit_wrapper');
-        var oldWarn = wrapper ? wrapper.querySelector('.creditalert-no-credits') : null;
-        if (oldWarn) oldWarn.remove();
-
-        fetch({$ajaxUrl} + '?entities_id=' + encodeURIComponent(entityId))
-            .then(function(r) { return r.json(); })
-            .then(function(credits) {
-                creditSelect.innerHTML = '<option value="">' + {$emptyLabel} + '</option>';
-                credits.forEach(function(c) {
-                    var opt = document.createElement('option');
-                    opt.value = c.id;
-                    opt.textContent = c.label;
-                    if (c.active !== undefined) opt.dataset.active = c.active ? '1' : '0';
-                    if (c.expired !== undefined) opt.dataset.expired = c.expired ? '1' : '0';
-                    if (c.begin_year) opt.dataset.beginYear = c.begin_year;
-                    if (c.expire_date) opt.dataset.expireDate = c.expire_date;
-                    if (c.percent) opt.dataset.percent = c.percent;
-                    if (c.entity_label) opt.dataset.entityLabel = c.entity_label;
-                    creditSelect.appendChild(opt);
-                });
-                if (credits.length === 0 && wrapper) {
-                    var warn = document.createElement('div');
-                    warn.className = 'alert alert-warning mt-2 creditalert-no-credits';
-                    warn.textContent = {$noCreditLabel};
-                    wrapper.appendChild(warn);
-                }
-                // Re-init select2
-                if (window.jQuery) {
-                    $(creditSelect).select2({
-                        width: '100%',
-                        templateResult: window.creditalertCreditBadgeResult,
-                        templateSelection: window.creditalertCreditBadgeSelection
-                    });
-                }
-            });
-    };
-    // Listen on both native and select2 change
-    entitySelect.addEventListener('change', onChange);
-    if (window.jQuery) {
-        $(entitySelect).on('change', onChange);
-    }
-})();
-JS;
-        echo Html::scriptBlock($js);
-
         echo Html::submit(__('Appliquer', 'creditalert'), ['name' => 'massiveaction', 'class' => 'btn btn-primary']);
         return true;
     }
@@ -691,7 +633,7 @@ JS;
 
             $exportIds = array_values(array_filter(array_map('intval', $ids)));
             if (empty($exportIds)) {
-                $ma->addMessage(__('Aucun element selectionne.', 'creditalert'));
+                $ma->addMessage(__('Aucun élément sélectionné.', 'creditalert'));
                 $ma->itemDone($item::class, $ids, MassiveAction::ACTION_KO);
                 return;
             }
@@ -728,44 +670,89 @@ JS;
             return;
         }
 
-        if (!Session::haveRight(self::$rightname, PluginCreditalertProfile::RIGHT_CONFIG)) {
-            $ma->itemDone($item::class, $ids, MassiveAction::ACTION_NORIGHT);
-            return;
+        $input = $ma->getInput();
+        $result = self::reassignConsumptions(
+            array_map('intval', $ids),
+            (int) ($input['new_credit_id'] ?? 0),
+            (int) ($input['entities_id'] ?? 0)
+        );
+        if ($result['error'] !== null) {
+            $ma->itemDone(
+                $item::class,
+                $ids,
+                $result['error'] === 'noright' ? MassiveAction::ACTION_NORIGHT : MassiveAction::ACTION_KO
+            );
+        } else {
+            $statuses = [
+                'ok'      => MassiveAction::ACTION_OK,
+                'ko'      => MassiveAction::ACTION_KO,
+                'noright' => MassiveAction::ACTION_NORIGHT,
+                'skip'    => MassiveAction::NO_ACTION,
+            ];
+            foreach ($result['items'] as $id => $status) {
+                $ma->itemDone($item::class, $id, $statuses[$status]);
+            }
         }
+        if ($result['message'] !== '') {
+            $ma->addMessage($result['message']);
+        }
+    }
 
+    /**
+     * Réaffecte des consommations à un autre crédit, avec la même règle que la fenêtre « Réaffecter le crédit » du
+     * ticket : droit « Réaffecter un crédit » ; crédit cible de l'entité choisie ou d'une de ses sous-entités, actif
+     * et non expiré ; chaque ticket modifiable et pas encore résolu, sauf avec le droit de modifier les entités.
+     *
+     * @param int[] $ids consommations choisies (les lignes « Autre ticket », d'identifiant négatif, sont ignorées)
+     * @return array{error: ?string, message: string, items: array<int, string>}
+     *         error : 'noright' ou 'ko' pour toute l'action ; items : 'ok', 'ko' (consommation hors de l'entité ou
+     *         écriture refusée), 'noright' (ticket non modifiable), 'skip' (ligne sans consommation)
+     */
+    public static function reassignConsumptions(array $ids, int $newCreditId, int $entityId): array
+    {
         /** @var DBmysql $DB */
         global $DB;
+
+        $out = ['error' => null, 'message' => '', 'items' => []];
+        if (!Session::haveRight(self::$rightname, PluginCreditalertProfile::RIGHT_REASSIGN)) {
+            $out['error'] = 'noright';
+            return $out;
+        }
+        if ($newCreditId <= 0 || $entityId <= 0) {
+            $out['error'] = 'ko';
+            $out['message'] = __('Veuillez sélectionner un crédit.', 'creditalert');
+            return $out;
+        }
 
         $config = PluginCreditalertConfig::getConfig();
         $creditTable = $config['credit_table'];
         $fieldEntity = $config['field_entity'];
         $fieldFk = $config['field_fk_usage'];
+        $fieldTicket = (string) ($config['field_ticket'] ?? '') !== '' ? (string) $config['field_ticket'] : 'tickets_id';
+        $fieldActive = (string) ($config['field_is_active'] ?? '');
+        $fieldEnd = (string) ($config['field_end_date'] ?? '');
         $consumptionTable = self::getSourceTable();
+        $scope = self::getEntityScope([$entityId]);
 
-        $input = $ma->getInput();
-        $newCreditId = (int) ($input['new_credit_id'] ?? 0);
-        $entityId = (int) ($input['entities_id'] ?? 0);
-
-        if ($newCreditId <= 0) {
-            $ma->itemDone($item::class, $ids, MassiveAction::ACTION_KO);
-            $ma->addMessage(__('Veuillez selectionner un credit.', 'creditalert'));
-            return;
+        $creditWhere = ['id' => $newCreditId, $fieldEntity => $scope];
+        if ($fieldActive !== '') {
+            $creditWhere[$fieldActive] = 1;
         }
-
-        $creditWhere = ['id' => $newCreditId];
-        if ($entityId > 0) {
-            $creditWhere[$fieldEntity] = $entityId;
+        if ($fieldEnd !== '') {
+            $creditWhere['OR'] = [
+                $fieldEnd => null,
+                new QueryExpression('NOW() < ' . $DB->quoteName($fieldEnd)),
+            ];
         }
         $creditExists = $DB->request([
             'COUNT' => 'count',
             'FROM'  => $creditTable,
             'WHERE' => $creditWhere,
         ])->current();
-
         if ((int) ($creditExists['count'] ?? 0) === 0) {
-            $ma->itemDone($item::class, $ids, MassiveAction::ACTION_KO);
-            $ma->addMessage(__('Credit cible introuvable.', 'creditalert'));
-            return;
+            $out['error'] = 'ko';
+            $out['message'] = __('Crédit cible introuvable, inactif ou expiré.', 'creditalert');
+            return $out;
         }
 
         $validIds = [];
@@ -774,26 +761,103 @@ JS;
             if ($id > 0) {
                 $validIds[] = $id;
             } else {
-                $ma->itemDone($item::class, $id, MassiveAction::NO_ACTION);
+                $out['items'][$id] = 'skip';
             }
         }
         if (empty($validIds)) {
-            $ma->addMessage(__('Aucune consommation selectionnee.', 'creditalert'));
-            return;
+            $out['message'] = __('Aucune consommation sélectionnée.', 'creditalert');
+            return $out;
         }
 
-        foreach ($validIds as $id) {
-            $result = $DB->update(
-                $consumptionTable,
-                [$fieldFk => $newCreditId],
-                ['id' => $id]
-            );
-            if ($result) {
-                $ma->itemDone($item::class, $id, MassiveAction::ACTION_OK);
-            } else {
-                $ma->itemDone($item::class, $id, MassiveAction::ACTION_KO);
-            }
+        // Consommations choisies, avec leur ticket et l'entité de leur crédit actuel
+        $rows = [];
+        foreach ($DB->request([
+            'SELECT'    => [
+                "$consumptionTable.id AS id",
+                "$consumptionTable.$fieldTicket AS ticket_id",
+                "$creditTable.$fieldEntity AS credit_entity",
+            ],
+            'FROM'      => $consumptionTable,
+            'LEFT JOIN' => [
+                $creditTable => [
+                    'ON' => [
+                        $consumptionTable => $fieldFk,
+                        $creditTable      => 'id',
+                    ],
+                ],
+            ],
+            'WHERE'     => ["$consumptionTable.id" => $validIds],
+        ]) as $row) {
+            $rows[(int) $row['id']] = $row;
         }
+
+        $canUpdateEntity = (bool) Session::haveRight(Entity::$rightname, UPDATE);
+        $closedStatuses = array_merge(Ticket::getSolvedStatusArray(), Ticket::getClosedStatusArray());
+        foreach ($validIds as $id) {
+            $row = $rows[$id] ?? null;
+            if ($row === null || !in_array((int) $row['credit_entity'], $scope, true)) {
+                $out['items'][$id] = 'ko';
+                continue;
+            }
+            if (!$canUpdateEntity) {
+                $ticketId = (int) $row['ticket_id'];
+                $ticket = new Ticket();
+                if (
+                    !$ticket->getFromDB($ticketId)
+                    || !$ticket->canEdit($ticketId)
+                    || in_array($ticket->fields['status'], $closedStatuses)
+                ) {
+                    $out['items'][$id] = 'noright';
+                    continue;
+                }
+            }
+            $out['items'][$id] = $DB->update($consumptionTable, [$fieldFk => $newCreditId], ['id' => $id]) ? 'ok' : 'ko';
+        }
+        return $out;
+    }
+
+    /**
+     * Tâches des tickets exportés, en texte brut sur une ligne, dans l'ordre de saisie. Tâches supprimées écartées ;
+     * tâches privées seulement si demandé : les deux exports (onglet « Consommations par client » et CSV d'un crédit)
+     * passent par ici.
+     *
+     * @param int[] $ticketIds
+     * @return array<int, array<int, array{text: string, is_private: bool}>>
+     */
+    public static function getTasksByTicket(array $ticketIds, bool $includePrivate): array
+    {
+        /** @var DBmysql $DB */
+        global $DB;
+
+        $ticketIds = array_values(array_unique(array_filter(array_map('intval', $ticketIds))));
+        if (empty($ticketIds)) {
+            return [];
+        }
+        $where = ['tickets_id' => $ticketIds];
+        if ($DB->fieldExists('glpi_tickettasks', 'is_deleted')) {
+            $where['is_deleted'] = 0;
+        }
+        if (!$includePrivate) {
+            $where['is_private'] = 0;
+        }
+        $tasks = [];
+        foreach ($DB->request([
+            'SELECT' => ['tickets_id', 'content', 'is_private'],
+            'FROM'   => 'glpi_tickettasks',
+            'WHERE'  => $where,
+            'ORDER'  => ['tickets_id', 'id'],
+        ]) as $task) {
+            $text = str_replace("\xC2\xA0", ' ', html_entity_decode((string) ($task['content'] ?? ''), ENT_QUOTES, 'UTF-8'));
+            $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags($text)));
+            if ($text === '') {
+                continue;
+            }
+            $tasks[(int) $task['tickets_id']][] = [
+                'text'       => $text,
+                'is_private' => (int) ($task['is_private'] ?? 0) === 1,
+            ];
+        }
+        return $tasks;
     }
 
     public static function getCreditsForEntity(int $entityId): array

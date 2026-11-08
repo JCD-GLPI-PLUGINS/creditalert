@@ -73,16 +73,16 @@ class PluginCreditalertProfile extends Profile
         $rights = [
             [
                 'itemtype' => self::class,
-                'label'    => "Credit alerts",
+                'label'    => self::getTypeName(2),
                 'field'    => self::$rightname,
                 'rights'   => [
-                    self::RIGHT_READ   => __('View alerts', 'creditalert'),
-                    self::RIGHT_CONFIG => __('Manage configuration', 'creditalert'),
-                    self::RIGHT_REASSIGN => __('Reassign credit in tickets', 'creditalert'),
+                    self::RIGHT_READ   => __('Voir les crédits', 'creditalert'),
+                    self::RIGHT_CONFIG => __('Gérer la configuration', 'creditalert'),
+                    self::RIGHT_REASSIGN => __('Réaffecter un crédit', 'creditalert'),
                 ],
             ],
         ];
-        $matrix_options['title'] = "Credit alerts";
+        $matrix_options['title'] = self::getTypeName(2);
         $matrix_options['canedit'] = $canedit;
         $profile->displayRightsChoiceMatrix($rights, $matrix_options);
 
@@ -104,9 +104,9 @@ class PluginCreditalertProfile extends Profile
                 'label'    => self::getTypeName(2),
                 'field'    => self::RIGHTNAME,
                 'rights'   => [
-                    self::RIGHT_READ   => __('View alerts', 'creditalert'),
-                    self::RIGHT_CONFIG => __('Manage configuration', 'creditalert'),
-                    self::RIGHT_REASSIGN => __('Reassign credit in tickets', 'creditalert'),
+                    self::RIGHT_READ   => __('Voir les crédits', 'creditalert'),
+                    self::RIGHT_CONFIG => __('Gérer la configuration', 'creditalert'),
+                    self::RIGHT_REASSIGN => __('Réaffecter un crédit', 'creditalert'),
                 ],
             ],
         ];

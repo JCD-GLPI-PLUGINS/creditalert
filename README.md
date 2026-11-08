@@ -1,5 +1,10 @@
 # Gestion des crédits (creditalert)
 
+> **Documentation complète : https://lrydark.github.io/creditalert/** — guide utilisateur (pas à pas, avec captures),
+> guide administrateur (installation, droits, configuration, tâche automatique, dépannage) et documentation
+> développeur (architecture, données, tests). Le site est publié depuis le dossier `docs/` de la branche `GLPI_11` ;
+> il couvre GLPI 11 (série 1.2.x, branche `GLPI_11`) et GLPI 12 (série 1.3.x, branche `GLPI_12`).
+
 Plugin GLPI de gestion des crédits du plugin `credit` (anciennement « Credit Alert », clé technique `creditalert`) : seuils d'alerte, vues de consommation/synthèse, exports CSV et notifications email (avec gestion anti-duplication) pour anticiper les dépassements ou crédits faibles.
 
 Le plugin sert à transformer des données de crédits en alertes exploitables par l'équipe (commerciale, support, gestion, supervision).
@@ -72,13 +77,14 @@ Export des consommations (v1.1.1) :
 ## Prérequis
 
 - Plugin `credit` obligatoire
-- GLPI 11.x (selon version installée)
+- GLPI 11.0.x (série 1.2.x, branche `GLPI_11`) ou GLPI 12.0.x (série 1.3.x, branche `GLPI_12`)
 - PHP compatible GLPI
 - Cron GLPI fonctionnel pour les notifications automatiques
 
 ## Droits / profils
 
-- Le plugin gère ses droits via le profil `CreditAlert` (lecture / configuration selon profil).
+- Trois droits, dans l'onglet « Gestion des crédits » du profil : **Voir les crédits** (menu, onglets, exports),
+  **Gérer la configuration**, **Réaffecter un crédit** (bouton du ticket et action sur plusieurs lignes).
 - Les vues et exports suivent ces droits plugin + les droits GLPI applicables.
 
 ## Tâches cron

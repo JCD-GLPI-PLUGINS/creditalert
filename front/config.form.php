@@ -37,12 +37,12 @@ echo "<ul class='nav nav-tabs mb-3' id='creditalert_config_tabs' role='tablist'>
 echo "<li class='nav-item' role='presentation'>";
 echo "<a class='nav-link active' id='creditalert-tab-general-btn' href='#creditalert-tab-general' role='tab'"
     . " onclick='return creditalertShowTab(event, \"creditalert-tab-general\")'>"
-    . "<i class='fa-solid fa-sliders me-1'></i>" . __('Configuration generale', 'creditalert') . "</a>";
+    . "<i class='fa-solid fa-sliders me-1'></i>" . __('Configuration générale', 'creditalert') . "</a>";
 echo "</li>";
 echo "<li class='nav-item' role='presentation'>";
 echo "<a class='nav-link' id='creditalert-tab-entities-btn' href='#creditalert-tab-entities' role='tab'"
     . " onclick='return creditalertShowTab(event, \"creditalert-tab-entities\")'>"
-    . "<i class='fa-solid fa-building me-1'></i>" . __('Seuils par entite', 'creditalert') . "</a>";
+    . "<i class='fa-solid fa-building me-1'></i>" . __('Seuils par entité', 'creditalert') . "</a>";
 echo "</li>";
 echo "</ul>";
 
@@ -57,7 +57,7 @@ echo Html::hidden('id', ['value' => $configItem->fields['id'] ?? 1]);
 
 // Card General
 echo "<div class='card mb-3'>";
-echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Alertes generales', 'creditalert') . "</h3></div>";
+echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Alertes générales', 'creditalert') . "</h3></div>";
 echo "<div class='card-body'>";
 echo "<div class='row g-3'>";
 
@@ -78,12 +78,12 @@ echo Html::input('color_warning', ['value' => $config['color_warning'], 'type' =
 echo "</div>";
 
 echo "<div class='col-md-3'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Couleur depassement', 'creditalert') . "</label>";
+echo "<label class='fw-semibold mb-1 d-block'>" . __('Couleur dépassement', 'creditalert') . "</label>";
 echo Html::input('color_over', ['value' => $config['color_over'], 'type' => 'color', 'class' => 'form-control form-control-color']);
 echo "</div>";
 
 echo "<div class='col-md-3'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Destinataires (emails separes par des virgules)', 'creditalert') . "</label>";
+echo "<label class='fw-semibold mb-1 d-block'>" . __('Destinataires (adresses séparées par des virgules)', 'creditalert') . "</label>";
 echo "<textarea name='notification_emails' rows='2' class='form-control'>" . htmlspecialchars($config['notification_emails']) . "</textarea>";
 echo "</div>";
 
@@ -93,12 +93,12 @@ echo "</div>"; // card
 
 // Card Mapping
 echo "<div class='card mb-3'>";
-echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Mapping plugin Credit', 'creditalert') . "</h3></div>";
+echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Correspondance avec le plugin Crédit', 'creditalert') . "</h3></div>";
 echo "<div class='card-body'>";
 echo "<div class='row g-3'>";
 
 echo "<div class='col-md-6'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Nom de la table credit', 'creditalert') . "</label>";
+echo "<label class='fw-semibold mb-1 d-block'>" . __('Nom de la table des crédits', 'creditalert') . "</label>";
 echo Html::input('credit_table', ['value' => $config['credit_table'], 'class' => 'form-control']);
 echo "</div>";
 
@@ -108,27 +108,27 @@ echo Html::input('consumption_table', ['value' => $config['consumption_table'], 
 echo "</div>";
 
 echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ quantite vendue', 'creditalert') . "</label>";
+echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ quantité vendue', 'creditalert') . "</label>";
 echo Html::input('field_sold', ['value' => $config['field_sold'], 'class' => 'form-control']);
 echo "</div>";
 
 echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ quantite consommee', 'creditalert') . "</label>";
+echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ quantité consommée', 'creditalert') . "</label>";
 echo Html::input('field_used', ['value' => $config['field_used'], 'class' => 'form-control']);
 echo "</div>";
 
 echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ entite', 'creditalert') . "</label>";
+echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ entité', 'creditalert') . "</label>";
 echo Html::input('field_entity', ['value' => $config['field_entity'], 'class' => 'form-control']);
 echo "</div>";
 
 echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ client/libelle', 'creditalert') . "</label>";
+echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ libellé du crédit', 'creditalert') . "</label>";
 echo Html::input('field_client', ['value' => $config['field_client'], 'class' => 'form-control']);
 echo "</div>";
 
 echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ FK consommation', 'creditalert') . "</label>";
+echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ lien vers le crédit (table de consommation)', 'creditalert') . "</label>";
 echo Html::input('field_fk_usage', ['value' => $config['field_fk_usage'], 'class' => 'form-control']);
 echo "</div>";
 
@@ -143,7 +143,7 @@ echo Html::input('field_is_active', ['value' => $config['field_is_active'], 'cla
 echo "</div>";
 
 echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ ticket (table consommation)', 'creditalert') . "</label>";
+echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ ticket (table de consommation)', 'creditalert') . "</label>";
 echo Html::input('field_ticket', ['value' => $config['field_ticket'], 'class' => 'form-control']);
 echo "</div>";
 
@@ -153,7 +153,7 @@ echo "</div>"; // card
 
 // Card CSV exports
 echo "<div class='card mb-3'>";
-echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Exports CSV', 'creditalert') . "</h3></div>";
+echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Nom des fichiers exportés', 'creditalert') . "</h3></div>";
 echo "<div class='card-body'>";
 echo "<div class='row g-3 align-items-end'>";
 
@@ -179,7 +179,7 @@ echo "<div class='form-check mt-4'>";
 echo "<input class='form-check-input' type='checkbox' name='export_filename_include_entity' id='creditalert_export_filename_entity' value='1'"
     . (!empty($config['export_filename_include_entity']) ? ' checked' : '') . ">";
 echo "<label class='form-check-label' for='creditalert_export_filename_entity'>"
-    . __('Ajouter l\'entite', 'creditalert') . "</label>";
+    . __('Ajouter l\'entité', 'creditalert') . "</label>";
 echo "</div>";
 echo "</div>";
 
@@ -205,7 +205,7 @@ echo "<div class='tab-pane' id='creditalert-tab-entities' role='tabpanel' style=
 $entityAjaxUrl = dirname((string) $configItem->getFormURL()) . '/ajax/entityconfig.php';
 
 echo "<div class='card mb-3'>";
-echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Seuils par entite', 'creditalert') . "</h3></div>";
+echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Seuils par entité', 'creditalert') . "</h3></div>";
 echo "<div class='card-body'>";
 
 echo "<div id='creditalert_entity_msg'></div>";
@@ -223,12 +223,12 @@ echo "</div>";
 
 echo "<div class='col-md-2'>";
 echo "<label class='fw-semibold mb-1 d-block'>" . __('Seuil (%)', 'creditalert') . "</label>";
-echo "<input type='number' min='0' max='100' id='creditalert_threshold_entity' class='form-control' placeholder='" . htmlescape(__('Herite si vide', 'creditalert')) . "'>";
+echo "<input type='number' min='0' max='100' id='creditalert_threshold_entity' class='form-control' placeholder='" . htmlescape(__('Hérité si vide', 'creditalert')) . "'>";
 echo "</div>";
 
 echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Emails (CSV)', 'creditalert') . "</label>";
-echo "<input type='text' id='creditalert_emails_entity' class='form-control' placeholder='" . htmlescape(__('Emails (CSV)', 'creditalert')) . "'>";
+echo "<label class='fw-semibold mb-1 d-block'>" . __('Destinataires (séparés par des virgules)', 'creditalert') . "</label>";
+echo "<input type='text' id='creditalert_emails_entity' class='form-control' placeholder='" . htmlescape(__('Destinataires (séparés par des virgules)', 'creditalert')) . "'>";
 echo "</div>";
 
 echo "<div class='col-md-2 text-end'>";
@@ -253,10 +253,10 @@ echo "<input type='hidden' id='creditalert_edit_eid'>";
 echo "<div class='mb-3'><span class='text-muted'>" . Entity::getTypeName(1) . " :</span> <strong id='creditalert_edit_name'></strong></div>";
 echo "<div class='mb-3'>";
 echo "<label class='fw-semibold mb-1 d-block' for='creditalert_edit_threshold'>" . __('Seuil (%)', 'creditalert') . "</label>";
-echo "<input type='number' min='0' max='100' id='creditalert_edit_threshold' class='form-control' placeholder='" . htmlescape(__('Herite si vide', 'creditalert')) . "'>";
+echo "<input type='number' min='0' max='100' id='creditalert_edit_threshold' class='form-control' placeholder='" . htmlescape(__('Hérité si vide', 'creditalert')) . "'>";
 echo "</div>";
 echo "<div class='mb-3'>";
-echo "<label class='fw-semibold mb-1 d-block' for='creditalert_edit_emails'>" . __('Emails (CSV)', 'creditalert') . "</label>";
+echo "<label class='fw-semibold mb-1 d-block' for='creditalert_edit_emails'>" . __('Destinataires (séparés par des virgules)', 'creditalert') . "</label>";
 echo "<input type='text' id='creditalert_edit_emails' class='form-control'>";
 echo "</div>";
 echo "</div>";
@@ -307,7 +307,7 @@ echo Html::scriptBlock($tabJs);
 
 // Gestion AJAX des seuils par entité (ajout rapide / suppression / édition).
 $entityAjaxUrlJs = json_encode($entityAjaxUrl);
-$msgConfirmDelete = json_encode(__('Supprimer ce seuil par entite ?', 'creditalert'));
+$msgConfirmDelete = json_encode(__('Supprimer ce seuil par entité ?', 'creditalert'));
 $entityJs = <<<JS
 $(function() {
     var url = {$entityAjaxUrlJs};

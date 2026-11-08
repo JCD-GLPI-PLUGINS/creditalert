@@ -60,7 +60,7 @@ echo "<div class='card mb-3'><div class='card-body'>";
 echo "<ul class='nav nav-tabs' id='creditalert-tabs' role='tablist'>";
 $tabs = [
     'consumptions' => __('Consommations par client', 'creditalert'),
-    'credits'      => __('Synthese des credits', 'creditalert'),
+    'credits'      => __('Synthèse des crédits', 'creditalert'),
     'creditalert'  => __('Alertes de crédit', 'creditalert'),
 ];
 foreach ($tabs as $tabKey => $label) {
@@ -116,6 +116,7 @@ PluginCreditalertConfig::ensureViews();
 
 if ($view === 'credits') {
     // Search results (GLPI handles pagination, saved searches and their panel)
+    PluginCreditalertCreditSummary::ensureDefaultDisplay();
     Search::show(PluginCreditalertCreditSummary::class);
 } elseif ($view === 'creditalert') {
     /** @var DBmysql $DB */
@@ -181,7 +182,7 @@ if ($view === 'credits') {
     echo "<div class='row g-3 align-items-end'>";
 
     echo "<div class='col-md-7'>";
-    echo "<label class='form-label mb-1'>" . $esc(__('Nom du credit', 'creditalert')) . "</label>";
+    echo "<label class='form-label mb-1'>" . $esc(__('Nom du crédit', 'creditalert')) . "</label>";
     Dropdown::showFromArray('ca_names', $namesOptions, [
         'multiple' => true,
         'values'   => $caNames,
@@ -205,7 +206,7 @@ if ($view === 'credits') {
     echo "</div>";
 
     echo "<div class='col-md-2'>";
-    echo "<label class='form-label mb-1'>" . $esc(__('Depassements', 'creditalert')) . "</label>";
+    echo "<label class='form-label mb-1'>" . $esc(__('Dépassements', 'creditalert')) . "</label>";
     echo "<div class='form-check form-switch mt-1'>";
     $caOverChecked = $caShowOver ? ' checked' : '';
     echo "<input class='form-check-input' type='checkbox' role='switch' name='ca_show_over' id='ca_show_over_switch' value='1'{$caOverChecked} style='width:3em;height:1.5em;cursor:pointer;'>";
@@ -300,16 +301,16 @@ if (!document.getElementById('ca-alert-style')) {
         echo "<div class='card'><div class='card-body p-0'><div class='table-responsive'>";
         echo "<table id='ca-results-table' class='table table-hover table-bordered mb-0'>";
         echo "<thead class='table-dark'><tr>";
-        echo "<th>" . $esc(__('Entite', 'creditalert')) . "</th>";
-        echo "<th>" . $esc(__('Nom du credit', 'creditalert')) . "</th>";
-        echo "<th class='text-end'>" . $esc(__('Consomme', 'creditalert')) . "</th>";
+        echo "<th>" . $esc(__('Entité', 'creditalert')) . "</th>";
+        echo "<th>" . $esc(__('Nom du crédit', 'creditalert')) . "</th>";
+        echo "<th class='text-end'>" . $esc(__('Consommé', 'creditalert')) . "</th>";
         echo "<th class='text-end'>" . $esc(__('Vendu', 'creditalert')) . "</th>";
         echo "<th>" . $esc(__('Date de fin', 'creditalert')) . "</th>";
         echo "<th>" . $esc(__('Statut', 'creditalert')) . "</th>";
         echo "</tr></thead><tbody>";
 
         if (empty($caRows)) {
-            echo "<tr><td colspan='6' class='text-center text-muted py-3'>" . $esc(__('Aucun resultat.', 'creditalert')) . "</td></tr>";
+            echo "<tr><td colspan='6' class='text-center text-muted py-3'>" . $esc(__('Aucun résultat.', 'creditalert')) . "</td></tr>";
         } else {
             foreach ($caRows as $caRow) {
                 $caEntityId   = (int) ($caRow['entities_id'] ?? 0);
@@ -452,7 +453,7 @@ if (!document.getElementById('ca-alert-style')) {
     ]);
     $dlgFormatId = Html::cleanId('dropdown_creditalert_export_format' . $dlgRand);
     $dlgTitleJson       = $json(__('Exporter les lignes', 'creditalert'));
-    $dlgLabelJson       = $json(__('Inclure les taches privees', 'creditalert'));
+    $dlgLabelJson       = $json(__('Inclure les tâches privées', 'creditalert'));
     $dlgFormatLabelJson = $json(__('Format d\'export', 'creditalert'));
     $dlgSelectHtmlJson  = $json($dlgSelectHtml);
     $dlgFormatHtmlJson  = $json($dlgFormatHtml);
@@ -634,7 +635,7 @@ JS;
         . "</label>";
     $activeLabel = $json(__('Actif', 'creditalert'));
     $inactiveLabel = $json(__('Inactif', 'creditalert'));
-    $beginLabel = $json(__('Date de debut', 'creditalert'));
+    $beginLabel = $json(__('Date de début', 'creditalert'));
     $js = <<<JS
 window.creditalertCreditFilterResult = function(item) {
     if (!item.id) {
@@ -697,9 +698,9 @@ JS;
     $displayTickets = $filterMode === 'tickets' ? '' : 'display:none;';
     echo "<div class='row g-3 mt-0' id='creditalert_filter_tickets' style='{$displayTickets}'>";
     echo "<div class='col-12'>";
-    echo "<label class='form-label mb-1'>" . $esc(__('Liste des IDs de tickets (un par ligne)', 'creditalert')) . "</label>";
+    echo "<label class='form-label mb-1'>" . $esc(__('Numéros de tickets (un par ligne)', 'creditalert')) . "</label>";
     echo "<textarea name='ticket_ids' class='form-control' rows='6' placeholder='59250&#10;59268&#10;59267&#10;...'>" . $esc($ticketIdsRaw) . "</textarea>";
-    echo "<small class='text-muted'>" . $esc(__('Saisissez les IDs de tickets separes par des retours a la ligne, virgules ou espaces.', 'creditalert')) . "</small>";
+    echo "<small class='text-muted'>" . $esc(__('Saisissez les numéros de tickets, séparés par des retours à la ligne, des virgules ou des espaces.', 'creditalert')) . "</small>";
     echo "</div>";
     echo "</div>";
 
@@ -1003,8 +1004,8 @@ JS;
                 if (!$inScope) {
                     $ticketFilterWarnings[] = sprintf(
                         !empty($entityScope)
-                            ? __('Ticket %d exclu de la liste : ne correspond pas aux entites choisies.', 'creditalert')
-                            : __('Ticket %d exclu de la liste : hors de vos entites.', 'creditalert'),
+                            ? __('Ticket %d exclu de la liste : ne correspond pas aux entités choisies.', 'creditalert')
+                            : __('Ticket %d exclu de la liste : hors de vos entités.', 'creditalert'),
                         $tid
                     );
                     continue;
@@ -1020,7 +1021,7 @@ JS;
                 echo "</ul></div>";
             }
             if (empty($validTicketIds)) {
-                echo "<div class='alert alert-warning'>" . $esc(__('Aucun ticket valide ne correspond aux entites choisies.', 'creditalert')) . "</div>";
+                echo "<div class='alert alert-warning'>" . $esc(__('Aucun ticket valide ne correspond aux entités choisies.', 'creditalert')) . "</div>";
                 $validSearch = false;
             }
         }
@@ -1243,7 +1244,9 @@ JS;
             }
 
             $searchParams['criteria'] = array_values($criteria);
-            $searchParams['hide_criteria'] = false;
+            // Le formulaire du plugin sert de filtre : le bloc de critères de GLPI restait affiché par-dessus l'en-tête
+            // du tableau, avec les noms internes des critères. Tri par colonne, pagination, colonnes et export restent.
+            $searchParams['hide_criteria'] = true;
             $_SESSION['glpisearch'][PluginCreditalertConsumption::class]['criteria'] = $searchParams['criteria'];
 
             // Adresse de la recherche (pagination, tri, retour des actions de masse) : tout le formulaire
@@ -1307,9 +1310,9 @@ JS;
 
             // « Réaffecter crédit » travaille sur un seul client : proposé avec une seule entité choisie
             $specificActions = [];
-            if ($singleEntityId > 0 && Session::haveRight(PluginCreditalertProfile::$rightname, PluginCreditalertProfile::RIGHT_CONFIG)) {
+            if ($singleEntityId > 0 && Session::haveRight(PluginCreditalertProfile::$rightname, PluginCreditalertProfile::RIGHT_REASSIGN)) {
                 $specificActions[PluginCreditalertConsumption::class . MassiveAction::CLASS_ACTION_SEPARATOR . 'reassigncredit']
-                    = __('Reaffecter credit', 'creditalert');
+                    = __('Réaffecter le crédit', 'creditalert');
             }
             if (Session::haveRight(PluginCreditalertProfile::$rightname, PluginCreditalertProfile::RIGHT_READ)) {
                 $specificActions[PluginCreditalertConsumption::class . MassiveAction::CLASS_ACTION_SEPARATOR . 'exportcsv']
@@ -1402,7 +1405,7 @@ JS;
                 $exportIds = array_keys($exportData['data']['items'] ?? []);
                 $exportIds = $normalizeIntList($exportIds);
                 if (empty($exportIds)) {
-                    echo "<div class='alert alert-warning'>" . $esc(__('Aucun element selectionne.', 'creditalert')) . "</div>";
+                    echo "<div class='alert alert-warning'>" . $esc(__('Aucun élément sélectionné.', 'creditalert')) . "</div>";
                 } else {
                     $_SESSION['plugin_creditalert']['export_consumptions'] = $exportIds;
                     $_SESSION['plugin_creditalert']['export_include_private'] = !empty($_GET['include_private_tasks']) ? 1 : 0;

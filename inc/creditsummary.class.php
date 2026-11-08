@@ -9,7 +9,7 @@ class PluginCreditalertCreditSummary extends CommonDBTM
 
     public static function getTypeName($nb = 0)
     {
-        return _n('Synthese des credits', 'Syntheses des credits', $nb, 'creditalert');
+        return _n('Synthèse des crédits', 'Synthèses des crédits', $nb, 'creditalert');
     }
 
     public static function canView(): bool
@@ -46,7 +46,7 @@ class PluginCreditalertCreditSummary extends CommonDBTM
             'id'       => $baseId + 1,
             'table'    => self::getTable(),
             'field'    => 'client_label',
-            'name'     => __('Crédit / Libelle', 'creditalert'),
+            'name'     => __('Crédit / Libellé', 'creditalert'),
             'datatype' => 'text',
             'itemtype' => $itemtype,
         ];
@@ -66,7 +66,7 @@ class PluginCreditalertCreditSummary extends CommonDBTM
             'id'       => $baseId + 3,
             'table'    => self::getTable(),
             'field'    => 'quantity_sold',
-            'name'     => __('Quantite vendue', 'creditalert'),
+            'name'     => __('Quantité vendue', 'creditalert'),
             'datatype' => 'number',
             'itemtype' => $itemtype,
         ];
@@ -75,7 +75,7 @@ class PluginCreditalertCreditSummary extends CommonDBTM
             'id'       => $baseId + 4,
             'table'    => self::getTable(),
             'field'    => 'quantity_used',
-            'name'     => __('Quantite consommee', 'creditalert'),
+            'name'     => __('Quantité consommée', 'creditalert'),
             'datatype' => 'specific',
             'additionalfields' => ['id'],
             'itemtype' => $itemtype,
@@ -184,13 +184,13 @@ class PluginCreditalertCreditSummary extends CommonDBTM
                         $modalId,
                         $baseUrl,
                         [
-                            'title'         => __('Consumed tickets', 'creditalert'),
+                            'title'         => __('Tickets imputés sur ce crédit', 'creditalert'),
                             'reloadonclose' => false,
                             'display'       => false,
                             'dialog_class'  => 'modal-xl-credit',
                         ]
                     );
-                    $link = "<a href='#' data-bs-toggle='modal' data-bs-target='#{$modalId}' title='" . __('Consumed tickets', 'creditalert') . "'>{$label}</a>";
+                    $link = "<a href='#' data-bs-toggle='modal' data-bs-target='#{$modalId}' title='" . __('Tickets imputés sur ce crédit', 'creditalert') . "'>{$label}</a>";
                     return $modal . $link;
                 }
 
@@ -214,7 +214,7 @@ class PluginCreditalertCreditSummary extends CommonDBTM
                     'OK'      => __('OK', 'creditalert'),
                     'WARNING' => __('Avertissement', 'creditalert'),
                     'OVER'    => __('Surconsommation', 'creditalert'),
-                    'EXPIRED' => __('Expire', 'creditalert'),
+                    'EXPIRED' => __('Expiré', 'creditalert'),
                 ];
                 return Dropdown::showFromArray($name, $choices, $options);
             case 'is_active':
@@ -262,6 +262,38 @@ class PluginCreditalertCreditSummary extends CommonDBTM
             }
         }
         return null;
+    }
+
+    /** Colonnes de la liste tant que personne n'en a choisi (préférences globales de GLPI, utilisateur 0). */
+    public const DEFAULT_COLUMNS = [2001, 2003, 2004, 2005, 2006, 2007, 2008, 2009];
+
+    /**
+     * Pose les colonnes par défaut de la synthèse si aucune préférence globale n'existe pour ce type : sans elles,
+     * GLPI n'affiche que l'ID et l'entité. Les préférences personnelles ne sont pas touchées.
+     */
+    public static function ensureDefaultDisplay(): void
+    {
+        /** @var DBmysql $DB */
+        global $DB;
+
+        $count = $DB->request([
+            'COUNT' => 'cpt',
+            'FROM'  => DisplayPreference::getTable(),
+            'WHERE' => ['itemtype' => self::class, 'users_id' => 0],
+        ])->current();
+        if ((int) ($count['cpt'] ?? 0) > 0) {
+            return;
+        }
+        $rank = 1;
+        foreach (self::DEFAULT_COLUMNS as $num) {
+            $DB->insert(DisplayPreference::getTable(), [
+                'itemtype'  => self::class,
+                'num'       => $num,
+                'rank'      => $rank++,
+                'users_id'  => 0,
+                'interface' => 'central',
+            ]);
+        }
     }
 
     public function prepareInputForAdd($input)

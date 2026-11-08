@@ -21,7 +21,7 @@ switch ($action) {
         $eid = (int) ($_POST['entities_id'] ?? 0);
         if ($eid <= 0) {
             $success = false;
-            $message = __('Veuillez selectionner une entite.', 'creditalert');
+            $message = __('Veuillez sélectionner une entité.', 'creditalert');
             break;
         }
         $thrInput = $_POST['alert_threshold_entity'] ?? '';
@@ -32,8 +32,8 @@ switch ($action) {
             'notification_emails' => $_POST['notification_emails_entity'] ?? '',
         ]);
         $message = $action === 'add'
-            ? __('Seuil par entite enregistre.', 'creditalert')
-            : __('Seuil par entite mis a jour.', 'creditalert');
+            ? __('Seuil par entité enregistré.', 'creditalert')
+            : __('Seuil par entité mis à jour.', 'creditalert');
         break;
 
     case 'delete':
@@ -41,7 +41,7 @@ switch ($action) {
         if ($eid > 0) {
             PluginCreditalertEntityConfig::deleteForEntity($eid);
         }
-        $message = __('Seuil par entite supprime.', 'creditalert');
+        $message = __('Seuil par entité supprimé.', 'creditalert');
         break;
 
     default:

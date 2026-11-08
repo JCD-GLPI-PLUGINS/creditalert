@@ -129,6 +129,7 @@ SQL;
         $migration->dropTable('glpi_plugin_creditalert_cache');
 
         PluginCreditalertConfig::refreshViews();
+        PluginCreditalertCreditSummary::ensureDefaultDisplay();
 
         if (class_exists(PluginCreditalertProfile::class)) {
             PluginCreditalertProfile::install($migration);
@@ -153,10 +154,18 @@ SQL;
                 'creditalert',
                 HOUR_TIMESTAMP,
                 [
-                    'comment' => __('Scan credits and notify when thresholds are reached', 'creditalert'),
+                    'comment' => __('Surveille les crédits et envoie une alerte quand un seuil est atteint', 'creditalert'),
                     'mode'    => CronTask::MODE_EXTERNAL,
                 ]
             );
+            // Commentaire posé en anglais par les versions précédentes : remplacé s'il n'a pas été modifié
+            $DB->update('glpi_crontasks', [
+                'comment' => __('Surveille les crédits et envoie une alerte quand un seuil est atteint', 'creditalert'),
+            ], [
+                'itemtype' => \GlpiPlugin\Creditalert\AlertTask::class,
+                'name'     => 'creditalert',
+                'comment'  => 'Scan credits and notify when thresholds are reached',
+            ]);
         }
 
         $migration->executeMigration();
@@ -224,6 +233,10 @@ SQL;
                 }
                 $DB->delete('glpi_savedsearches', ['id' => $savedIds]);
             }
+        }
+        // Colonnes choisies pour les listes du plugin (préférences d'affichage de GLPI)
+        if ($DB->tableExists('glpi_displaypreferences')) {
+            $DB->delete('glpi_displaypreferences', ['itemtype' => $savedItemtypes]);
         }
 
         return true;

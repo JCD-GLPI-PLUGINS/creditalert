@@ -4,6 +4,39 @@
 
 **Après la mise à jour : cliquer « Mettre à jour » dans Configuration → Plugins.**
 
+### Republication du 08/11/2026 (même numéro de version)
+
+Copier les fichiers suffit : aucune modification de base. Sur une installation qui a déjà la version, rien à cliquer.
+
+- **Menu** : Outils → Gestion des crédits apparaît avec le droit « Voir les crédits ». Avant, il fallait « Gérer la
+  configuration », alors que les écrans acceptaient « Voir ». Le lien de configuration demande toujours « Gérer la
+  configuration ».
+- **Export « CSV » d'un crédit** (onglet Synthèse) : les tâches privées n'y figurent plus, comme dans l'export de
+  l'onglet « Consommations par client », où elles restent proposées sur demande. Les deux exports lisent les tâches au
+  même endroit (`PluginCreditalertConsumption::getTasksByTicket()`).
+- **Réaffectation en masse** (« Réaffecter le crédit » dans les actions de la liste des consommations) : même droit et
+  même règle que le bouton du ticket. Il faut le droit « Réaffecter un crédit » (avant : « Gérer la configuration ») ;
+  seuls les crédits actifs et non expirés de l'entité du filtre et de ses sous-entités sont proposés ; un ticket résolu
+  ou clos n'est modifié qu'avec le droit de modifier les entités. Le champ Entité de la fenêtre, qui ne servait à rien
+  (un autre choix finissait en « Crédit cible introuvable », comme un crédit de sous-entité), est remplacé par le nom
+  de l'entité du filtre.
+- **Alertes par mail** : plus d'alerte pour un crédit désactivé dans le plugin Crédit (il ne se consomme plus).
+- **Synthèse des crédits** : colonnes par défaut posées quand personne n'en a encore choisi ; une installation neuve
+  n'affichait que l'ID et l'entité. Les colonnes déjà choisies ne changent pas.
+- **Consommations par client** : le bloc de critères de GLPI ne reste plus affiché par-dessus l'en-tête du tableau
+  (« Filtrer par credit_types, Vue ») ; le formulaire du plugin sert de filtre. Tri par colonne, pagination, choix des
+  colonnes et export de GLPI restent.
+- **« Afficher autres tickets »** : les tickets sans crédit portent bien le badge « Autre ticket », sur fond bleuté ; il
+  n'apparaissait jamais.
+- **Libellés en français** : droits du profil (« Voir les crédits », « Gérer la configuration », « Réaffecter un
+  crédit »), onglets, colonnes, configuration, fenêtre du ticket, messages, commentaire de la tâche automatique. Les
+  en-têtes des fichiers exportés et le texte des mails ne changent pas.
+- Liste des plugins : le lien du plugin mène à sa documentation en ligne ; nom de l'auteur.
+- Code retiré : la liste d'entités de la réaffectation en masse (`front/ajax/credits.php`) et la classe
+  `PluginCreditalertCreditProvider`, que rien n'appelait.
+- **Documentation** : https://lrydark.github.io/creditalert/ (guides utilisateur, administrateur et développeur).
+- CI : test des règles ci-dessus sur un vrai GLPI (`.github/ci/test_regles.php`).
+
 - **Nouveau nom : « Gestion des crédits »** dans la liste des plugins, le menu Outils, le titre de la page et l'onglet
   des droits du profil : le plugin fait plus que des alertes (synthèse, consommations, exports). L'onglet
   « Credit Alert » devient « Alertes de crédit ». La clé technique reste `creditalert` (dossier, tables, droits) :
