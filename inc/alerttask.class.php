@@ -34,7 +34,7 @@ class PluginCreditalertAlertTask extends CommonDBTM
      *
      * @return int
      */
-    public static function process(CronTask $task = null): int
+    public static function process(?CronTask $task = null): int
     {
         return self::runAlerts($task);
     }
