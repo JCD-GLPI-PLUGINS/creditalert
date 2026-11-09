@@ -30,7 +30,7 @@ if (!in_array($exportFormat, ['xlsx', 'csv'], true)) {
 }
 
 if (empty($ids)) {
-    Html::displayErrorAndDie(__('Aucun element selectionne.', 'creditalert'));
+    throw new \Glpi\Exception\Http\BadRequestHttpException(__('Aucun element selectionne.', 'creditalert'));
 }
 
 /** @var DBmysql $DB */

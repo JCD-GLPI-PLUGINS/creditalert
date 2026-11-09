@@ -236,12 +236,12 @@ echo "</div>";
 
 echo "<div class='col-md-2'>";
 echo "<label class='fw-semibold mb-1 d-block'>" . __('Seuil (%)', 'creditalert') . "</label>";
-echo "<input type='number' min='0' max='100' id='creditalert_threshold_entity' class='form-control' placeholder='" . Html::cleanInputText(__('Hérité si vide', 'creditalert')) . "'>";
+echo "<input type='number' min='0' max='100' id='creditalert_threshold_entity' class='form-control' placeholder='" . htmlescape(__('Hérité si vide', 'creditalert')) . "'>";
 echo "</div>";
 
 echo "<div class='col-md-4'>";
 echo "<label class='fw-semibold mb-1 d-block'>" . __('Destinataires (séparés par des virgules)', 'creditalert') . "</label>";
-echo "<input type='text' id='creditalert_emails_entity' class='form-control' placeholder='" . Html::cleanInputText(__('Destinataires (séparés par des virgules)', 'creditalert')) . "'>";
+echo "<input type='text' id='creditalert_emails_entity' class='form-control' placeholder='" . htmlescape(__('Destinataires (séparés par des virgules)', 'creditalert')) . "'>";
 echo "</div>";
 
 echo "<div class='col-md-2 text-end'>";
@@ -266,7 +266,7 @@ echo "<input type='hidden' id='creditalert_edit_eid'>";
 echo "<div class='mb-3'><span class='text-muted'>" . Entity::getTypeName(1) . " :</span> <strong id='creditalert_edit_name'></strong></div>";
 echo "<div class='mb-3'>";
 echo "<label class='fw-semibold mb-1 d-block' for='creditalert_edit_threshold'>" . __('Seuil (%)', 'creditalert') . "</label>";
-echo "<input type='number' min='0' max='100' id='creditalert_edit_threshold' class='form-control' placeholder='" . Html::cleanInputText(__('Hérité si vide', 'creditalert')) . "'>";
+echo "<input type='number' min='0' max='100' id='creditalert_edit_threshold' class='form-control' placeholder='" . htmlescape(__('Hérité si vide', 'creditalert')) . "'>";
 echo "</div>";
 echo "<div class='mb-3'>";
 echo "<label class='fw-semibold mb-1 d-block' for='creditalert_edit_emails'>" . __('Destinataires (séparés par des virgules)', 'creditalert') . "</label>";

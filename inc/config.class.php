@@ -86,7 +86,7 @@ class PluginCreditalertConfig extends CommonDBTM
             if (Session::haveRight(PluginCreditalertProfile::$rightname, PluginCreditalertProfile::RIGHT_CONFIG)) {
                 self::showConfigPage();
             } else {
-                Html::displayRightError();
+                throw new \Glpi\Exception\Http\AccessDeniedHttpException();
             }
         }
         return true;

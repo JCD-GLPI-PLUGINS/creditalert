@@ -160,7 +160,7 @@ class PluginCreditalertCreditItem extends CommonDBTM
                 $ticketId = (int) $values;
                 $url = Ticket::getFormURLWithID($ticketId);
                 $label = Dropdown::getDropdownName('glpi_tickets', $ticketId);
-                return "<a href='{$url}'>" . Html::entities_deep($label ?: $ticketId) . '</a>';
+                return "<a href='{$url}'>" . htmlescape($label ?: $ticketId) . '</a>';
         }
         return parent::getSpecificValueToDisplay($field, $values, $options);
     }

@@ -10,12 +10,12 @@ global $CFG_GLPI;
 
 $ticketId = (int) ($_GET['tickets_id'] ?? ($_POST['tickets_id'] ?? 0));
 if ($ticketId <= 0) {
-    Html::displayErrorAndDie(__('Ticket manquant.', 'creditalert'));
+    throw new \Glpi\Exception\Http\BadRequestHttpException(__('Ticket manquant.', 'creditalert'));
 }
 
 $ticket = new Ticket();
 if (!$ticket->getFromDB($ticketId)) {
-    Html::displayErrorAndDie(__('Ticket introuvable.', 'creditalert'));
+    throw new \Glpi\Exception\Http\BadRequestHttpException(__('Ticket introuvable.', 'creditalert'));
 }
 
 $canedit = false;
@@ -29,12 +29,12 @@ if (Session::haveRight(Entity::$rightname, UPDATE)) {
 }
 
 if (!$canedit) {
-    Html::displayRightError();
+    throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
 $plugin = new Plugin();
 if (!$plugin->isInstalled('credit') || !$plugin->isActivated('credit')) {
-    Html::displayErrorAndDie(__('Le plugin Crédit est nécessaire.', 'creditalert'));
+    throw new \Glpi\Exception\Http\BadRequestHttpException(__('Le plugin Crédit est nécessaire.', 'creditalert'));
 }
 
 $config = PluginCreditalertConfig::getConfig();
@@ -87,7 +87,7 @@ if (empty($entityScope)) {
     $entityScope = [$ticketEntityId];
 }
 
-$selectedEntityLabel = \Glpi\Toolbox\Sanitizer::decodeHtmlSpecialChars(
+$selectedEntityLabel = html_entity_decode(
     Dropdown::getDropdownName('glpi_entities', $baseEntityId)
 );
 $selectedEntityParts = array_values(array_filter(
@@ -201,12 +201,12 @@ Html::header(
 Html::displayMessageAfterRedirect();
 
 echo "<div class='card'><div class='card-body'>";
-echo "<div class='mb-3'><strong>Ticket</strong> " . (int) $ticketId . " - " . Html::entities_deep($ticket->getName()) . "</div>";
+echo "<div class='mb-3'><strong>Ticket</strong> " . (int) $ticketId . " - " . htmlescape($ticket->getName()) . "</div>";
 
 if (!empty($errors)) {
     echo "<div class='alert alert-danger'>";
     foreach ($errors as $error) {
-        echo "<div>" . Html::entities_deep($error) . "</div>";
+        echo "<div>" . htmlescape($error) . "</div>";
     }
     echo "</div>";
 }
@@ -247,7 +247,7 @@ if (empty($rows)) {
     exit;
 }
 
-echo "<form method='post' action='" . Html::cleanInputText($baseUrl) . "'>";
+echo "<form method='post' action='" . htmlescape($baseUrl) . "'>";
 echo Html::hidden('_glpi_csrf_token', ['value' => Session::getNewCSRFToken(true)]);
 echo Html::hidden('tickets_id', ['value' => $ticketId]);
 if (!empty($_REQUEST['_in_modal'])) {
@@ -274,10 +274,10 @@ foreach ($rows as $row) {
 
     echo "<tr>";
     echo "<td><input type='checkbox' class='creditalert-consumption-check' name='consumption_ids[]' value='{$rowId}' checked></td>";
-    echo "<td>" . Html::entities_deep($creditLabel) . "</td>";
+    echo "<td>" . htmlescape($creditLabel) . "</td>";
     echo "<td>" . Html::convDateTime($consumeDate) . "</td>";
     echo "<td>" . getUserName($userId, $showuserlink) . "</td>";
-    echo "<td class='text-end'>" . Html::entities_deep((float) $consumed) . "</td>";
+    echo "<td class='text-end'>" . htmlescape((float) $consumed) . "</td>";
     echo "</tr>";
 }
 echo "</tbody></table>";
@@ -372,7 +372,7 @@ foreach ($DB->request([
     $creditEntityId = (int) ($row['credit_entity_id'] ?? 0);
     if ($creditEntityId > 0) {
         if (!array_key_exists($creditEntityId, $entityLabels)) {
-            $entityLabels[$creditEntityId] = \Glpi\Toolbox\Sanitizer::decodeHtmlSpecialChars(
+            $entityLabels[$creditEntityId] = html_entity_decode(
                 Dropdown::getDropdownName('glpi_entities', $creditEntityId)
             );
         }
@@ -415,16 +415,16 @@ echo "<option value=''>" . Dropdown::EMPTY_VALUE . "</option>";
 foreach ($credits as $creditId => $credit) {
     $attr = '';
     if (!empty($credit['entity_label'])) {
-        $attr .= " data-entity-label='" . Html::cleanInputText((string) $credit['entity_label']) . "'";
+        $attr .= " data-entity-label='" . htmlescape((string) $credit['entity_label']) . "'";
     }
     if ($credit['begin_year'] !== '') {
-        $attr .= " data-begin-year='" . Html::cleanInputText((string) $credit['begin_year']) . "'";
+        $attr .= " data-begin-year='" . htmlescape((string) $credit['begin_year']) . "'";
     }
     if ($credit['percent'] !== '') {
-        $attr .= " data-percent='" . Html::cleanInputText((string) $credit['percent']) . "'";
+        $attr .= " data-percent='" . htmlescape((string) $credit['percent']) . "'";
     }
     echo "<option value='" . (int) $creditId . "'{$attr}>";
-    echo Html::entities_deep($credit['label']);
+    echo htmlescape($credit['label']);
     echo "</option>";
 }
 echo "</select>";

@@ -251,9 +251,9 @@ class PluginCreditalertConsumption extends CommonDBTM
                 $label = $values['name'] ?? $values['ticket_name'] ?? $values ?? '';
                 if (!empty($ticketId)) {
                     $url = Ticket::getFormURLWithID((int) $ticketId);
-                    return "<a href='{$url}'>" . Html::entities_deep($label) . "</a>";
+                    return "<a href='{$url}'>" . htmlescape($label) . "</a>";
                 }
-                return Html::entities_deep($label);
+                return htmlescape($label);
             case 'ticket_id':
                 $ticketId = (int) ($values['additionalfields']['ticket_id'] ?? $values['ticket_id'] ?? $values['name'] ?? $values ?? 0);
                 if ($ticketId <= 0) {
@@ -279,7 +279,7 @@ class PluginCreditalertConsumption extends CommonDBTM
                     }
                     return "<span class='badge bg-info text-white creditalert-other-ticket'>" . htmlescape($badge) . "</span>";
                 }
-                return Html::entities_deep($label);
+                return htmlescape($label);
         }
 
         return parent::getSpecificValueToDisplay($field, $values, $options);
@@ -887,7 +887,7 @@ JS;
         $selectedEntityLabel = '';
         $selectedEntityParts = [];
         if ($entityId > 0) {
-            $selectedEntityLabel = \Glpi\Toolbox\Sanitizer::decodeHtmlSpecialChars(
+            $selectedEntityLabel = html_entity_decode(
                 Dropdown::getDropdownName('glpi_entities', $entityId)
             );
             $selectedEntityParts = array_values(array_filter(
@@ -993,7 +993,7 @@ JS;
             $entityId = (int) ($row['credit_entity_id'] ?? 0);
             if ($entityId > 0) {
                 if (!array_key_exists($entityId, $entityLabels)) {
-                    $entityLabels[$entityId] = \Glpi\Toolbox\Sanitizer::decodeHtmlSpecialChars(
+                    $entityLabels[$entityId] = html_entity_decode(
                         Dropdown::getDropdownName('glpi_entities', $entityId)
                     );
                 }
