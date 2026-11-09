@@ -56,7 +56,7 @@ function plugin_version_creditalert()
         'version'      => PLUGIN_CREDITALERT_VERSION,
         'author'       => 'REINERT Joris',
         'license'      => 'GPLv3',
-        'homepage'     => 'https://lrydark.github.io/creditalert/',
+        'homepage'     => 'https://glpi-jcd.github.io/creditalert/',
         'requirements' => [
             'glpi' => [
                 'min' => PLUGIN_CREDITALERT_MIN_GLPI,

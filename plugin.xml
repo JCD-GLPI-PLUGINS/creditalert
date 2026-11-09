@@ -4,7 +4,7 @@
   <display>Gestion des crédits</display>
   <version>1.2.3</version>
   <author>REINERT Joris</author>
-  <homepage>https://lrydark.github.io/creditalert/</homepage>
+  <homepage>https://glpi-jcd.github.io/creditalert/</homepage>
   <license>GPLv3</license>
   <minGlpiVersion>11.0.0</minGlpiVersion>
   <maxGlpiVersion>11.0.99</maxGlpiVersion>
