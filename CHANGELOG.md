@@ -34,7 +34,7 @@ Copier les fichiers suffit : aucune modification de base. Sur une installation q
 - Liste des plugins : le lien du plugin mène à sa documentation en ligne ; nom de l'auteur.
 - Code retiré : la liste d'entités de la réaffectation en masse (`front/ajax/credits.php`) et la classe
   `PluginCreditalertCreditProvider`, que rien n'appelait.
-- **Documentation** : https://lrydark.github.io/creditalert/ (guides utilisateur, administrateur et développeur).
+- **Documentation** : https://glpi-jcd.github.io/creditalert/ (guides utilisateur, administrateur et développeur).
 - CI : test des règles ci-dessus sur un vrai GLPI (`.github/ci/test_regles.php`).
 
 - **Nouveau nom : « Gestion des crédits »** dans la liste des plugins, le menu Outils, le titre de la page et l'onglet
