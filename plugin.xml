@@ -4,7 +4,7 @@
   <display>Gestion des crédits</display>
   <version>1.3.2</version>
   <author>REINERT Joris</author>
-  <homepage>https://glpi-jcd.github.io/creditalert/</homepage>
+  <homepage>https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_12/docs/index.md</homepage>
   <license>GPLv3</license>
   <minGlpiVersion>12.0.0</minGlpiVersion>
   <maxGlpiVersion>12.0.99</maxGlpiVersion>
