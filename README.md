@@ -1,14 +1,14 @@
 # Gestion des crédits
 
-[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](https://glpi-jcd.github.io/creditalert/) ![GLPI](https://img.shields.io/badge/GLPI-10%20%7C%2011%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v3-6e7781)
+[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11/docs/index.md) ![GLPI](https://img.shields.io/badge/GLPI-10%20%7C%2011%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v3-6e7781)
 
-> 📖 **Documentation complète : [glpi-jcd.github.io/creditalert](https://glpi-jcd.github.io/creditalert/)**
+> 📖 **Documentation complète : [lire la documentation](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11/docs/index.md)**
 >
 > Guide utilisateur pas à pas, guide administrateur et documentation développeur, avec des captures.
 
 Gestion des crédits est un plugin pour GLPI qui travaille avec le plugin **Crédit** : il retrouve les consommations d'un client, suit le solde de chaque crédit vendu, prévient quand un crédit approche de sa limite ou la dépasse, et exporte le détail pour le client, en Excel ou en CSV.
 
-![La synthèse des crédits](https://glpi-jcd.github.io/creditalert/images/synthese.png)
+![La synthèse des crédits](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11/docs/images/synthese.png)
 
 ## Ce que fait le plugin
 
@@ -23,9 +23,9 @@ Gestion des crédits est un plugin pour GLPI qui travaille avec le plugin **Cré
 
 | GLPI | Branche | Version du plugin | Téléchargement |
 |---|---|---|---|
-| 12.0.x | [`GLPI_12`](https://github.com/GLPI-JCD/creditalert/tree/GLPI_12) | 1.3.2 | [creditalert-1.3.2_glpi12](https://github.com/GLPI-JCD/creditalert/releases/tag/creditalert-1.3.2_glpi12) |
-| 11.0.x | [`GLPI_11`](https://github.com/GLPI-JCD/creditalert/tree/GLPI_11) | 1.2.3 | [creditalert-1.2.3_glpi11](https://github.com/GLPI-JCD/creditalert/releases/tag/creditalert-1.2.3_glpi11) |
-| 10.0.x | [`GLPI_10`](https://github.com/GLPI-JCD/creditalert/tree/GLPI_10) | 1.0.1 (figée) | [creditalert-1.0.1](https://github.com/GLPI-JCD/creditalert/releases/tag/creditalert-1.0.1) |
+| 12.0.x | [`GLPI_12`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_12) | 1.3.2 | [creditalert-1.3.2_glpi12](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/releases/tag/creditalert-1.3.2_glpi12) |
+| 11.0.x | [`GLPI_11`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11) | 1.2.3 | [creditalert-1.2.3_glpi11](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/releases/tag/creditalert-1.2.3_glpi11) |
+| 10.0.x | [`GLPI_10`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_10) | 1.0.1 (figée) | [creditalert-1.0.1](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/releases/tag/creditalert-1.0.1) |
 
 Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.
 La version pour GLPI 10 est figée : elle ne reçoit plus de correctifs. Seules les versions pour GLPI 11 et GLPI 12 évoluent.
@@ -42,13 +42,13 @@ La version pour GLPI 10 est figée : elle ne reçoit plus de correctifs. Seules 
 2. Décompressez-la dans le dossier `plugins` de GLPI : le dossier doit s'appeler `creditalert`.
 3. Dans GLPI, ouvrez **Configuration > Plugins**, cliquez sur **Installer**, puis sur **Activer**.
 
-Pour une mise à jour, les droits et les réglages, suivez le [guide administrateur](https://glpi-jcd.github.io/creditalert/administrateur/).
+Pour une mise à jour, les droits et les réglages, suivez le [guide administrateur](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11/docs/administrateur/index.md).
 
 ## Documentation
 
-- [Guide utilisateur](https://glpi-jcd.github.io/creditalert/utilisateur/) : suivre les crédits, retrouver les consommations, préparer le relevé d'un client
-- [Guide administrateur](https://glpi-jcd.github.io/creditalert/administrateur/) : installation, droits, réglages, tâche automatique et mails d'alerte, dépannage
-- [Documentation développeur](https://glpi-jcd.github.io/creditalert/developpeur/) : architecture, données, flux, tests, différences entre GLPI 11 et GLPI 12
+- [Guide utilisateur](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11/docs/utilisateur/index.md) : suivre les crédits, retrouver les consommations, préparer le relevé d'un client
+- [Guide administrateur](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11/docs/administrateur/index.md) : installation, droits, réglages, tâche automatique et mails d'alerte, dépannage
+- [Documentation développeur](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11/docs/developpeur/index.md) : architecture, données, flux, tests, différences entre GLPI 11 et GLPI 12
 
 ## Licence
 
