@@ -34,4 +34,4 @@ Pour qui reprend le code du plugin. Clé technique : `creditalert` (dossier, tab
 | `GLPI_12` | 12.0.x | 1.3.x | `static string $rightname` (propriétés typées par GLPI 12) ; pas de jeton CSRF (GLPI 12 contrôle `Sec-Fetch-Site` / `Origin`) ; pas d'`include` de `inc/includes.php` ; `htmlescape()` au lieu de `Html::entities_deep()` / `cleanInputText()` ; exceptions HTTP (`BadRequestHttpException`, `AccessDeniedHttpException`) au lieu de `Html::displayErrorAndDie()` / `displayRightError()` ; `Glpi\DBAL\QueryExpression` et `html_entity_decode()` au lieu des classes retirées `QueryExpression` et `Glpi\Toolbox\Sanitizer`. |
 
 Toute correction se fait sur les **deux** branches, avec le même texte de CHANGELOG (en-têtes de version propres à
-chaque série). Le dépôt est `LRYDark/creditalert` ; la branche `GLPI_10` est historique.
+chaque série). Le dépôt de référence est `GLPI_PLUGIN_JORIS/creditalert` sur le Forgejo de JCD (copie sur GitHub : `GLPI-JCD/creditalert`) ; la branche `GLPI_10` est historique.
