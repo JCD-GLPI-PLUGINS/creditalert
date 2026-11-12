@@ -23,9 +23,9 @@ Gestion des crédits est un plugin pour GLPI qui travaille avec le plugin **Cré
 
 | GLPI | Branche | Version du plugin | Téléchargement |
 |---|---|---|---|
-| 12.0.x | [`GLPI_12`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_12) | 1.3.2 | [creditalert-1.3.2_glpi12](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/releases/tag/creditalert-1.3.2_glpi12) |
-| 11.0.x | [`GLPI_11`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11) | 1.2.3 | [creditalert-1.2.3_glpi11](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/releases/tag/creditalert-1.2.3_glpi11) |
-| 10.0.x | [`GLPI_10`](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_10) | 1.0.1 (figée) | [creditalert-1.0.1](https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/releases/tag/creditalert-1.0.1) |
+| 12.0.x | `GLPI_12` | 1.3.2 | `creditalert-1.3.2_glpi12` |
+| 11.0.x | `GLPI_11` | 1.2.3 | `creditalert-1.2.3_glpi11` |
+| 10.0.x | `GLPI_10` | 1.0.1 (figée) | `creditalert-1.0.1` |
 
 Prenez la version qui correspond à votre GLPI : une version prévue pour une série de GLPI ne s'installe pas sur une autre.
 La version pour GLPI 10 est figée : elle ne reçoit plus de correctifs. Seules les versions pour GLPI 11 et GLPI 12 évoluent.
