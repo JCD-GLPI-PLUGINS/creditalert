@@ -22,19 +22,31 @@ Choisissez ce que vous voulez voir, puis cliquez sur **Afficher les résultats**
 - **Afficher** : tous les crédits, les actifs seulement, ou les inactifs seulement.
 - **Dépassements** : **Oui** garde les crédits consommés au-delà de ce qui a été vendu ; **Non** les retire.
 
+Un clic n'importe où sur la barre du filtre le replie ou le rouvre (le choix est retenu).
+
 ![L'onglet Alertes de crédit](../images/alertes.png)
 
-Les lignes sont classées par urgence, et colorées :
+Les lignes sont classées par urgence. La colonne **Alerte** le dit par une icône et un mot, avec un liseré de la même
+couleur au bord de la ligne :
 
-| Couleur | Ce que cela veut dire |
+| Alerte | Ce que cela veut dire |
 |---|---|
-| **Rouge** | Il reste du crédit, et il **finit dans moins d'un mois** : à renouveler, ou à consommer. La date est en rouge. |
-| **Orange** | Il reste du crédit, et il finit **dans moins de trois mois**. La date est en orange. |
-| **Bleu** | **Dépassé** : plus a été consommé que vendu, quelle que soit la date. |
-| Sans couleur | Rien de particulier : il reste du crédit et plus de trois mois, ou le crédit est déjà fini (date passée) sans être dépassé ni entièrement consommé. |
-| **Vert** | **Entièrement consommé**, ni plus ni moins. |
+| **Fin dans moins d'un mois** (rouge) | Il reste du crédit, et il **finit dans moins d'un mois** : à renouveler, ou à consommer. La date est en rouge. |
+| **Fin dans moins de trois mois** (orange) | Il reste du crédit, et il finit **dans moins de trois mois**. La date est en orange. |
+| **Dépassement** (violet) | Plus a été consommé que vendu, quelle que soit la date. |
+| **En cours** (gris) | Rien de particulier : il reste du crédit et plus de trois mois, ou le crédit est déjà fini (date passée) sans être dépassé ni entièrement consommé. |
+| **Tout consommé** (vert) | **Entièrement consommé**, ni plus ni moins. |
 
 La colonne **Statut** dit si le crédit est encore **actif** dans le plugin Crédit.
+
+Dans le tableau :
+
+- l'**entité** ouvre sa fiche, sur l'onglet des crédits ; le **nom du crédit** ouvre la liste des tickets imputés sur
+  ce crédit ;
+- un clic sur un **en-tête** trie la colonne (un second clic inverse l'ordre) ;
+- sous chaque en-tête, un **filtre** : une liste pour l'alerte et le statut, du texte pour le reste. Sur *Consommé* et
+  *Vendu*, « > 10 », « < 5 » ou « = 12 » comparent les nombres. Le compteur à côté de **Crédits** dit combien de
+  lignes restent ; **Effacer les filtres** les vide tous.
 
 Cet onglet ne tient pas compte du seuil d'alerte : il regarde les dates et les quantités. Pour le seuil, voir la
 colonne **Statut** de la [Synthèse des crédits](synthese.md), et les mails ci-dessous.
