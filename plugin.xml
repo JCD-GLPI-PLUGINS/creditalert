@@ -5,7 +5,7 @@
   <version>1.2.3</version>
   <author>REINERT Joris</author>
   <homepage>https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11/docs/index.md</homepage>
-  <license>GPLv3</license>
+  <license>GPLv3+</license>
   <minGlpiVersion>11.0.0</minGlpiVersion>
   <maxGlpiVersion>11.0.99</maxGlpiVersion>
 </plugin>
