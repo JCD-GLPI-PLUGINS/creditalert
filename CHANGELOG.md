@@ -4,7 +4,13 @@
 
 **Numéro commun avec GLPI 11.** La version pour GLPI 12 porte désormais le même numéro que celle pour GLPI 11 : **1.2.3** (elle s'appelait 1.3.2). Seule l'étiquette dit la série : `creditalert-1.2.3_glpi11` et `creditalert-1.2.3_glpi12`.
 
-Depuis la 1.3.2 : liens vers la documentation sur le Forgejo de JCD ; type nullable explicite (PHP 8.4).
+Depuis la 1.3.2 :
+
+- liens vers la documentation sur le Forgejo de JCD ; type nullable explicite (PHP 8.4) ;
+- Affichage : l'onglet « Alertes de crédit » devient un vrai tableau (style des listes de GLPI, entité et nom du
+  crédit cliquables, tri au clic sur chaque en-tête, un filtre sous chaque colonne, gravité par icône, mot et
+  liseré) ; barre des cartes de filtre plus fine, et toute la barre ouvre et ferme le filtre ; onglets soulignés,
+  comme dans Gestion, RP et Print Gestion.
 
 Aucun changement de base. Mise à jour : remplacer le dossier du plugin, puis « Mettre à jour » dans Configuration → Plugins (GLPI le propose, le numéro ayant changé), puis « Activer ».
 

@@ -27,7 +27,7 @@ Un seul bouton **Sauvegarder** en bas enregistre les trois cadres.
 | **Couleur dépassement** | Couleur des statuts *Surconsommation* et *Expiré* dans la Synthèse. |
 | **Destinataires** | Adresses qui reçoivent les mails d'alerte, séparées par des virgules (les doublons sont retirés). Vide : aucun mail, sauf pour les clients qui ont leurs propres destinataires. |
 
-Les couleurs de l'onglet **Alertes de crédit** (rouge, orange, bleu, vert) sont fixes : elles ne dépendent pas de ces
+Les couleurs de l'onglet **Alertes de crédit** (rouge, orange, violet, vert) sont fixes : elles ne dépendent pas de ces
 réglages.
 
 ### Correspondance avec le plugin Crédit
