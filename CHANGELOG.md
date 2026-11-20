@@ -1,5 +1,13 @@
 # Journal des changements
 
+## 1.2.3 — 2026-11-20
+
+**Numéro commun avec GLPI 11.** La version pour GLPI 12 porte désormais le même numéro que celle pour GLPI 11 : **1.2.3** (elle s'appelait 1.3.2). Seule l'étiquette dit la série : `creditalert-1.2.3_glpi11` et `creditalert-1.2.3_glpi12`.
+
+Depuis la 1.3.2 : liens vers la documentation sur le Forgejo de JCD ; type nullable explicite (PHP 8.4).
+
+Aucun changement de base. Mise à jour : remplacer le dossier du plugin, puis « Mettre à jour » dans Configuration → Plugins (GLPI le propose, le numéro ayant changé), puis « Activer ».
+
 ## 1.3.2 — 2026-11-06
 
 **Après la mise à jour : cliquer « Mettre à jour » dans Configuration → Plugins.**
