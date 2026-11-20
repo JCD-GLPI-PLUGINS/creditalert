@@ -56,18 +56,25 @@ $help = static function (string $text) use ($esc): string {
         . " title='" . $esc($text) . "' aria-label='" . $esc($text) . "'></i>";
 };
 
-echo "<div class='card mb-3'><div class='card-body'>";
-echo "<ul class='nav nav-tabs' id='creditalert-tabs' role='tablist'>";
+// Onglets soulignés, comme Gestion, RP et Print Gestion : trait sous l'onglet choisi, libellé en gras.
+echo "<style>
+.nav.creditalert-tabs .nav-link { color: var(--tblr-secondary, #6c757d); padding-left: .75rem; padding-right: .75rem; }
+.nav.creditalert-tabs .nav-item + .nav-item { margin-left: 0; }
+.nav.creditalert-tabs .nav-link:hover, .nav.creditalert-tabs .nav-link:focus { color: var(--tblr-body-color); }
+.nav.creditalert-tabs .nav-link.active { color: var(--tblr-body-color); font-weight: 600; }
+</style>";
+echo "<div class='card mb-3'><div class='card-body py-2 px-3'>";
+echo "<ul class='nav nav-tabs nav-bordered creditalert-tabs border-0 flex-wrap mb-0' id='creditalert-tabs' role='tablist'>";
 $tabs = [
-    'consumptions' => __('Consommations par client', 'creditalert'),
-    'credits'      => __('Synthèse des crédits', 'creditalert'),
-    'creditalert'  => __('Alertes de crédit', 'creditalert'),
+    'consumptions' => [__('Consommations par client', 'creditalert'), 'ti ti-chart-bar'],
+    'credits'      => [__('Synthèse des crédits', 'creditalert'), 'ti ti-list-details'],
+    'creditalert'  => [__('Alertes de crédit', 'creditalert'), 'ti ti-alert-octagon'],
 ];
-foreach ($tabs as $tabKey => $label) {
+foreach ($tabs as $tabKey => [$label, $icon]) {
     $active = $view === $tabKey ? 'active' : '';
     $url = $esc($CFG_GLPI['root_doc'] . '/plugins/creditalert/front/creditlist.php?view=' . $tabKey);
     echo "<li class='nav-item' role='presentation'>";
-    echo "<a class='nav-link $active' href='$url' data-creditalert-tab>" . $esc($label) . "</a>";
+    echo "<a class='nav-link $active' href='$url' data-creditalert-tab><i class='$icon me-1'></i>" . $esc($label) . "</a>";
     echo "</li>";
 }
 echo "</ul>";
@@ -90,12 +97,28 @@ echo Html::scriptBlock("
 
 // Cartes de filtre : bandeau d'en-tête (icône, titre, recherches sauvegardées de GLPI)
 echo "<style>
-.creditalert-filter-header { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+.creditalert-filter-header { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap;
+    padding-top: .375rem; padding-bottom: .375rem;
     background-color: rgba(var(--tblr-azure-rgb, 66, 153, 225), .10); }
 .creditalert-filter-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
-    width: 2.25rem; height: 2.25rem; border-radius: .5rem; font-size: 1.25rem;
+    width: 1.75rem; height: 1.75rem; border-radius: .375rem; font-size: 1rem;
     color: rgb(var(--tblr-azure-rgb, 66, 153, 225)); background-color: rgba(var(--tblr-azure-rgb, 66, 153, 225), .16); }
-.creditalert-filter-title { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.creditalert-filter-title { margin: 0; font-size: 1rem; font-weight: 700; }
+.creditalert-filter-header[data-creditalert-toggle] { cursor: pointer; user-select: none; }
+/* Tableau des alertes : style des listes de GLPI, tri et filtre par colonne, gravité par icône et liseré */
+#ca-results-table thead th { white-space: nowrap; }
+#ca-results-table .ca-sortable { cursor: pointer; user-select: none; }
+#ca-results-table .ca-sort-icon { opacity: .35; margin-left: .25rem; }
+#ca-results-table .ca-sorted .ca-sort-icon { opacity: 1; }
+#ca-results-table .ca-filter-row th { padding-top: .25rem; padding-bottom: .5rem; font-weight: normal; text-transform: none; }
+#ca-results-table .ca-filter-row .form-control, #ca-results-table .ca-filter-row .form-select { min-width: 6rem; }
+#ca-results-table td.ca-level-cell { white-space: nowrap; }
+#ca-results-table tr.ca-level-over td:first-child { box-shadow: inset 3px 0 0 var(--tblr-purple, #ae3ec9); }
+#ca-results-table tr.ca-level-month td:first-child { box-shadow: inset 3px 0 0 var(--tblr-red, #d63939); }
+#ca-results-table tr.ca-level-quarter td:first-child { box-shadow: inset 3px 0 0 var(--tblr-orange, #f76707); }
+#ca-results-table tr.ca-level-done td:first-child { box-shadow: inset 3px 0 0 var(--tblr-green, #2fb344); }
+.ca-tickets-dialog { max-width: 95vw; }
+.ca-tickets-dialog iframe { width: 100%; min-height: 80vh; border: 0; }
 .creditalert-filter-card .form-label { font-weight: 600; }
 .creditalert-help { cursor: help; }
 /* Texte d'invite des listes multiples (« Toutes les entités », « Rechercher un type de crédit... ») en entier */
@@ -111,6 +134,46 @@ document.querySelectorAll('.creditalert-filter-card [data-bs-toggle="tooltip"]')
     }
 });
 JS;
+
+// Toute la barre d'une carte de filtre ouvre et ferme le filtre ; ses boutons (recherches sauvegardées, chevron)
+// gardent leur propre action.
+$headerToggleJs = <<<JS
+document.querySelectorAll('.creditalert-filter-header[data-creditalert-toggle]').forEach(function (header) {
+    var body = document.getElementById(header.getAttribute('data-creditalert-toggle'));
+    if (!body || !window.bootstrap || !bootstrap.Collapse) {
+        return;
+    }
+    var toggle = function () { bootstrap.Collapse.getOrCreateInstance(body, { toggle: false }).toggle(); };
+    header.addEventListener('click', function (ev) {
+        if (ev.target.closest('button, a, input, select, label, .dropdown-menu')) {
+            return;
+        }
+        toggle();
+    });
+    header.addEventListener('keydown', function (ev) {
+        if (ev.target === header && (ev.key === 'Enter' || ev.key === ' ')) {
+            ev.preventDefault();
+            toggle();
+        }
+    });
+});
+JS;
+
+// Chevron et état retenu d'une carte repliable (Alertes ; les Consommations ont le leur, plus bas).
+$collapseStateJs = static function (string $bodyId, string $toggleId, string $chevronId, string $key): string {
+    return "(function () {\n"
+        . "  var body = document.getElementById('{$bodyId}'), toggle = document.getElementById('{$toggleId}'),\n"
+        . "      chevron = document.getElementById('{$chevronId}'), key = '{$key}';\n"
+        . "  if (!body || !toggle || !chevron) { return; }\n"
+        . "  var set = function (collapsed) {\n"
+        . "    chevron.classList.toggle('ti-chevron-up', !collapsed); chevron.classList.toggle('ti-chevron-down', collapsed);\n"
+        . "    toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');\n"
+        . "  };\n"
+        . "  try { if (localStorage.getItem(key) === '1') { body.classList.remove('show'); set(true); } } catch (e) {}\n"
+        . "  body.addEventListener('shown.bs.collapse', function () { set(false); try { localStorage.setItem(key, '0'); } catch (e) {} });\n"
+        . "  body.addEventListener('hidden.bs.collapse', function () { set(true); try { localStorage.setItem(key, '1'); } catch (e) {} });\n"
+        . "})();";
+};
 
 PluginCreditalertConfig::ensureViews();
 
@@ -170,13 +233,18 @@ if ($view === 'credits') {
     echo "<form method='get' action='{$caFormAction}' id='creditalert-alerts-form'>";
     echo Html::hidden('view', ['value' => 'creditalert']);
     echo "<div class='card mb-3 creditalert-filter-card'>";
-    echo "<div class='card-header creditalert-filter-header'>";
+    echo "<div class='card-header creditalert-filter-header' data-creditalert-toggle='creditalert-alerts-body' tabindex='0'>";
     echo "<span class='creditalert-filter-icon'><i class='ti ti-alert-octagon'></i></span>";
     echo "<h3 class='creditalert-filter-title'>" . $esc(__('Alertes de crédit — filtrage par nom de crédit', 'creditalert')) . "</h3>";
     echo "<div class='ms-auto d-flex align-items-center gap-1'>";
     echo PluginCreditalertSavedsearch::getButtons(PluginCreditalertCreditItem::class, 'creditalert-alerts-form', 'ca_search');
+    echo "<button type='button' class='btn btn-sm btn-icon btn-ghost-secondary' id='creditalert-alerts-toggle'"
+        . " data-bs-toggle='collapse' data-bs-target='#creditalert-alerts-body' aria-expanded='true'"
+        . " aria-controls='creditalert-alerts-body' aria-label='" . $esc(__('Afficher ou masquer les filtres', 'creditalert')) . "'>"
+        . "<i class='ti ti-chevron-up' id='creditalert-alerts-chevron'></i></button>";
     echo "</div>";
     echo "</div>";
+    echo "<div class='collapse show' id='creditalert-alerts-body'>";
     echo "<div class='card-body'>";
 
     echo "<div class='row g-3 align-items-end'>";
@@ -221,9 +289,11 @@ if ($view === 'credits') {
         . "<i class='ti ti-search me-1'></i>" . $esc(__('Afficher les résultats', 'creditalert')) . "</button>";
     echo "</div>";
 
-    echo "</div></div>"; // card-body, card
+    echo "</div></div></div>"; // card-body, collapse, card
     Html::closeForm();
     echo Html::scriptBlock($initTooltipsJs);
+    echo Html::scriptBlock($collapseStateJs('creditalert-alerts-body', 'creditalert-alerts-toggle', 'creditalert-alerts-chevron', 'creditalert_alerts_collapsed'));
+    echo Html::scriptBlock($headerToggleJs);
 
     // ── Results table ─────────────────────────────────────────────────────────
     if ($caSearch) {
@@ -282,95 +352,220 @@ if ($view === 'credits') {
             return strcmp((string) ($a['client_label'] ?? ''), (string) ($b['client_label'] ?? ''));
         });
 
-        echo Html::scriptBlock("
-if (!document.getElementById('ca-alert-style')) {
-    var s = document.createElement('style');
-    s.id = 'ca-alert-style';
-    s.textContent = '.ca-row-purple{background-color:#cfe2ff!important;}'
-        + '.ca-row-purple td{color:#084298!important;}';
-    document.head.appendChild(s);
-}
-");
-
         $fmtNum = static function (float $n): string {
             return fmod($n, 1.0) == 0.0
                 ? number_format($n, 0, ',', ' ')
                 : number_format($n, 2, ',', ' ');
         };
 
-        echo "<div class='card'><div class='card-body p-0'><div class='table-responsive'>";
-        echo "<table id='ca-results-table' class='table table-hover table-bordered mb-0'>";
-        echo "<thead class='table-dark'><tr>";
-        echo "<th>" . $esc(__('Entité', 'creditalert')) . "</th>";
-        echo "<th>" . $esc(__('Nom du crédit', 'creditalert')) . "</th>";
-        echo "<th class='text-end'>" . $esc(__('Consommé', 'creditalert')) . "</th>";
-        echo "<th class='text-end'>" . $esc(__('Vendu', 'creditalert')) . "</th>";
-        echo "<th>" . $esc(__('Date de fin', 'creditalert')) . "</th>";
-        echo "<th>" . $esc(__('Statut', 'creditalert')) . "</th>";
+        // Niveau d'alerte d'une ligne (même règle que l'ordre de tri) : icône, mot et liseré, sans ligne colorée.
+        $caLevels = [
+            1 => ['key' => 'month', 'label' => __('Fin dans moins d’un mois', 'creditalert'), 'icon' => 'ti-alarm', 'color' => 'red'],
+            2 => ['key' => 'quarter', 'label' => __('Fin dans moins de trois mois', 'creditalert'), 'icon' => 'ti-clock', 'color' => 'orange'],
+            3 => ['key' => 'over', 'label' => __('Dépassement', 'creditalert'), 'icon' => 'ti-alert-octagon', 'color' => 'purple'],
+            4 => ['key' => 'normal', 'label' => __('En cours', 'creditalert'), 'icon' => 'ti-circle-dashed', 'color' => 'secondary'],
+            5 => ['key' => 'done', 'label' => __('Tout consommé', 'creditalert'), 'icon' => 'ti-circle-check', 'color' => 'green'],
+        ];
+        $caColumns = [
+            ['label' => __('Alerte', 'creditalert'), 'type' => 'number', 'align' => ''],
+            ['label' => __('Entité', 'creditalert'), 'type' => 'text', 'align' => ''],
+            ['label' => __('Nom du crédit', 'creditalert'), 'type' => 'text', 'align' => ''],
+            ['label' => __('Consommé', 'creditalert'), 'type' => 'number', 'align' => 'text-end'],
+            ['label' => __('Vendu', 'creditalert'), 'type' => 'number', 'align' => 'text-end'],
+            ['label' => __('Date de fin', 'creditalert'), 'type' => 'number', 'align' => ''],
+            ['label' => __('Statut', 'creditalert'), 'type' => 'text', 'align' => ''],
+        ];
+        $caTotal = count($caRows);
+
+        echo "<div class='card'>";
+        echo "<div class='card-header d-flex align-items-center flex-wrap gap-2'>";
+        echo "<h3 class='card-title mb-0'>" . $esc(__('Crédits', 'creditalert')) . "</h3>";
+        echo "<span class='badge bg-blue-lt' id='ca-results-count'>" . $caTotal . "</span>";
+        echo "<span class='text-secondary small'>" . $esc(__('Cliquez sur un en-tête pour trier ; filtrez sous chaque en-tête.', 'creditalert')) . "</span>";
+        echo "<button type='button' class='btn btn-sm btn-ghost-secondary ms-auto' id='ca-filters-reset'>"
+            . "<i class='ti ti-filter-off me-1'></i>" . $esc(__('Effacer les filtres', 'creditalert')) . "</button>";
+        echo "</div>";
+        echo "<div class='table-responsive'>";
+        echo "<table id='ca-results-table' class='table table-hover card-table table-vcenter mb-0'>";
+        echo "<thead><tr>";
+        foreach ($caColumns as $i => $col) {
+            echo "<th class='ca-sortable " . $col['align'] . "' data-col='{$i}' data-type='" . $col['type'] . "' tabindex='0'>"
+                . $esc($col['label']) . "<i class='ti ti-arrows-sort ca-sort-icon'></i></th>";
+        }
+        echo "</tr><tr class='ca-filter-row'>";
+        // Filtres : listes pour l'alerte et le statut, texte pour le reste (« > 10 », « < 5 » sur les nombres).
+        echo "<th><select class='form-select form-select-sm' data-filter='0' data-match='exact'><option value=''>" . $esc(__('Toutes', 'creditalert')) . "</option>";
+        foreach ($caLevels as $level) {
+            echo "<option value='" . $esc($level['label']) . "'>" . $esc($level['label']) . "</option>";
+        }
+        echo "</select></th>";
+        $placeholders = [1 => __('Entité…', 'creditalert'), 2 => __('Crédit…', 'creditalert'), 3 => '> 10', 4 => '> 10', 5 => __('jj/mm/aaaa', 'creditalert')];
+        foreach ($placeholders as $i => $ph) {
+            echo "<th><input type='search' class='form-control form-control-sm' data-filter='{$i}'"
+                . ($i === 3 || $i === 4 ? " data-match='number'" : '') . " placeholder='" . $esc($ph) . "'></th>";
+        }
+        echo "<th><select class='form-select form-select-sm' data-filter='6' data-match='exact'><option value=''>" . $esc(__('Tous', 'creditalert')) . "</option>"
+            . "<option value='" . $esc(__('Actif', 'creditalert')) . "'>" . $esc(__('Actif', 'creditalert')) . "</option>"
+            . "<option value='" . $esc(__('Inactif', 'creditalert')) . "'>" . $esc(__('Inactif', 'creditalert')) . "</option></select></th>";
         echo "</tr></thead><tbody>";
 
-        if (empty($caRows)) {
-            echo "<tr><td colspan='6' class='text-center text-muted py-3'>" . $esc(__('Aucun résultat.', 'creditalert')) . "</td></tr>";
-        } else {
-            foreach ($caRows as $caRow) {
-                $caEntityId   = (int) ($caRow['entities_id'] ?? 0);
-                $caEntityName = $decode(Dropdown::getDropdownName('glpi_entities', $caEntityId));
-                $caCreditName = (string) ($caRow['client_label'] ?? '');
-                $caConsumed   = (float) ($caRow['quantity_used'] ?? 0);
-                $caSold       = (float) ($caRow['quantity_sold'] ?? 0);
-                $caEndDate    = (string) ($caRow['end_date'] ?? '');
-                $caIsActive   = (int) ($caRow['is_active'] ?? 1);
+        $entityTab = 'PluginCreditEntity$1';
+        foreach ($caRows as $caRow) {
+            $caEntityId   = (int) ($caRow['entities_id'] ?? 0);
+            $caEntityFull = $decode(Dropdown::getDropdownName('glpi_entities', $caEntityId));
+            $caEntityName = PluginCreditalertConfig::getEntityShortName($caEntityId) ?: $caEntityFull;
+            $caCreditId   = (int) ($caRow['id'] ?? 0);
+            $caCreditName = (string) ($caRow['client_label'] ?? '');
+            $caConsumed   = (float) ($caRow['quantity_used'] ?? 0);
+            $caSold       = (float) ($caRow['quantity_sold'] ?? 0);
+            $caEndDate    = (string) ($caRow['end_date'] ?? '');
+            $caIsActive   = (int) ($caRow['is_active'] ?? 1);
+            $caPrio       = $caPriority($caRow);
+            $caLevel      = $caLevels[$caPrio];
 
-                // Parse end date
-                $caEndTs    = null;
-                $caDiff     = null;
-                $caDateLbl  = '-';
-                if (!empty($caEndDate) && strpos($caEndDate, '0000') === false) {
-                    $caEndTs = strtotime($caEndDate);
-                    if ($caEndTs !== false) {
-                        $caDiff    = $caEndTs - $caNow;
-                        $caDateLbl = date('d/m/Y', $caEndTs);
-                    }
-                }
+            $caEndTs   = (!empty($caEndDate) && strpos($caEndDate, '0000') === false) ? strtotime($caEndDate) : false;
+            $caDateLbl = $caEndTs !== false ? date('d/m/Y', $caEndTs) : '-';
+            $caDateCls = $caPrio === 1 ? ' text-red fw-bold' : ($caPrio === 2 ? ' text-orange fw-bold' : '');
+            $caActive  = $caIsActive ? __('Actif', 'creditalert') : __('Inactif', 'creditalert');
 
-                // Color logic:
-                // consumed > sold  → blinking purple (regardless of date)
-                // consumed == sold → green (all consumed, contract OK)
-                // consumed < sold  → orange (3 months) or red (1 month) based on end date
-                //                    orange/red only when consumed != sold
-                $caRowAttr   = '';
-                $caDateStyle = '';
+            $entityUrl  = Entity::getFormURLWithID($caEntityId) . '&forcetab=' . rawurlencode($entityTab);
+            $ticketsUrl = $CFG_GLPI['root_doc'] . '/plugins/creditalert/front/credittickets.php?credit_id=' . $caCreditId;
 
-                if ($caConsumed > $caSold) {
-                    $caRowAttr = " class='ca-row-purple'";
-                } elseif ($caConsumed == $caSold) {
-                    $caRowAttr = " class='table-success'";
-                } elseif ($caDiff !== null) {
-                    if ($caDiff >= 0 && $caDiff <= $caOneMonth) {
-                        $caRowAttr   = " class='table-danger'";
-                        $caDateStyle = " style='color:#dc3545;font-weight:bold;'";
-                    } elseif ($caDiff >= 0 && $caDiff <= $caThreeMonths) {
-                        $caRowAttr   = " class='table-warning'";
-                        $caDateStyle = " style='color:#fd7e14;font-weight:bold;'";
-                    }
-                }
-
-                $caActiveBadge = $caIsActive
-                    ? "<span class='badge text-bg-success'>" . $esc(__('Actif', 'creditalert')) . "</span>"
-                    : "<span class='badge text-bg-secondary'>" . $esc(__('Inactif', 'creditalert')) . "</span>";
-
-                echo "<tr{$caRowAttr}>";
-                echo "<td>" . $esc($caEntityName) . "</td>";
-                echo "<td>" . $esc($caCreditName) . "</td>";
-                echo "<td class='text-end'>" . $fmtNum($caConsumed) . "</td>";
-                echo "<td class='text-end'>" . $fmtNum($caSold) . "</td>";
-                echo "<td{$caDateStyle}>" . $esc($caDateLbl) . "</td>";
-                echo "<td>{$caActiveBadge}</td>";
-                echo "</tr>";
-            }
+            echo "<tr class='ca-level-" . $caLevel['key'] . "'>";
+            echo "<td class='ca-level-cell' data-value='{$caPrio}' data-text='" . $esc($caLevel['label']) . "'>"
+                . "<span class='text-" . $caLevel['color'] . "'><i class='ti " . $caLevel['icon'] . " me-1'></i>" . $esc($caLevel['label']) . "</span></td>";
+            echo "<td data-text='" . $esc($caEntityFull) . "'><a href='" . $esc($entityUrl) . "' title='" . $esc($caEntityFull) . "'>" . $esc($caEntityName) . "</a></td>";
+            echo "<td data-text='" . $esc($caCreditName) . "'>"
+                . ($caCreditId > 0
+                    ? "<a href='#' class='ca-credit-link' data-url='" . $esc($ticketsUrl) . "' data-title='" . $esc($caCreditName) . "'"
+                        . " title='" . $esc(__('Tickets imputés sur ce crédit', 'creditalert')) . "'>" . $esc($caCreditName) . "</a>"
+                    : $esc($caCreditName))
+                . "</td>";
+            echo "<td class='text-end' data-value='{$caConsumed}'>" . $fmtNum($caConsumed) . "</td>";
+            echo "<td class='text-end' data-value='{$caSold}'>" . $fmtNum($caSold) . "</td>";
+            echo "<td class='" . trim($caDateCls) . "' data-value='" . ($caEndTs !== false ? $caEndTs : 0) . "' data-text='" . $esc($caDateLbl) . "'>" . $esc($caDateLbl) . "</td>";
+            echo "<td data-text='" . $esc($caActive) . "'><span class='badge " . ($caIsActive ? 'bg-green-lt' : 'bg-secondary-lt') . "'>" . $esc($caActive) . "</span></td>";
+            echo "</tr>";
         }
+        echo "<tr class='ca-empty" . (empty($caRows) ? '' : ' d-none') . "'><td colspan='7' class='text-center text-secondary py-3'>"
+            . $esc(empty($caRows) ? __('Aucun résultat.', 'creditalert') : __('Aucune ligne ne correspond aux filtres des colonnes.', 'creditalert'))
+            . "</td></tr>";
+        echo "</tbody></table></div></div>";
 
-        echo "</tbody></table></div></div></div>";
+        // Fenêtre des tickets d'un crédit (une seule, remplie au clic).
+        echo "<div class='modal fade' id='ca-tickets-modal' tabindex='-1' aria-hidden='true'><div class='modal-dialog modal-dialog-scrollable ca-tickets-dialog'>"
+            . "<div class='modal-content'><div class='modal-header'><h5 class='modal-title'></h5>"
+            . "<button type='button' class='btn-close' data-bs-dismiss='modal' aria-label='" . $esc(__('Fermer', 'creditalert')) . "'></button></div>"
+            . "<div class='modal-body p-0'><iframe title='" . $esc(__('Tickets imputés sur ce crédit', 'creditalert')) . "'></iframe></div></div></div></div>";
+
+        $caTableJs = <<<'JS'
+(function () {
+    var table = document.getElementById('ca-results-table');
+    if (!table) { return; }
+    var tbody = table.tBodies[0];
+    var rows = Array.prototype.filter.call(tbody.rows, function (r) { return !r.classList.contains('ca-empty'); });
+    var empty = tbody.querySelector('tr.ca-empty');
+    var count = document.getElementById('ca-results-count');
+    var filters = table.querySelectorAll('[data-filter]');
+    var cellText = function (cell) { return (cell.getAttribute('data-text') || cell.textContent || '').trim(); };
+    var norm = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    // Texte normalisé de chaque cellule, calculé une fois (le tableau peut compter des milliers de lignes).
+    var normCache = new WeakMap();
+    var normText = function (cell) {
+        if (!normCache.has(cell)) { normCache.set(cell, norm(cellText(cell))); }
+        return normCache.get(cell);
+    };
+    var collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+    var numberMatch = function (value, expr) {
+        var m = expr.replace(',', '.').match(/^\s*(>=|<=|>|<|=)?\s*(-?\d+(?:\.\d+)?)\s*$/);
+        if (!m) { return null; }
+        var n = parseFloat(m[2]);
+        switch (m[1] || '=') {
+            case '>': return value > n;
+            case '<': return value < n;
+            case '>=': return value >= n;
+            case '<=': return value <= n;
+            default: return value === n;
+        }
+    };
+    var apply = function () {
+        var shown = 0;
+        rows.forEach(function (row) {
+            var ok = true;
+            Array.prototype.forEach.call(filters, function (f) {
+                var v = f.value.trim();
+                if (!ok || v === '') { return; }
+                var cell = row.cells[parseInt(f.getAttribute('data-filter'), 10)];
+                var mode = f.getAttribute('data-match');
+                if (mode === 'exact') {
+                    ok = cellText(cell) === v;
+                } else if (mode === 'number') {
+                    var r = numberMatch(parseFloat(cell.getAttribute('data-value')), v);
+                    ok = r === null ? normText(cell).indexOf(norm(v)) >= 0 : r;
+                } else {
+                    ok = normText(cell).indexOf(norm(v)) >= 0;
+                }
+            });
+            row.classList.toggle('d-none', !ok);
+            if (ok) { shown++; }
+        });
+        if (empty && rows.length > 0) { empty.classList.toggle('d-none', shown > 0); }
+        if (count) { count.textContent = shown === rows.length ? String(rows.length) : shown + ' / ' + rows.length; }
+    };
+    Array.prototype.forEach.call(filters, function (f) {
+        f.addEventListener(f.tagName === 'SELECT' ? 'change' : 'input', apply);
+    });
+    var reset = document.getElementById('ca-filters-reset');
+    if (reset) {
+        reset.addEventListener('click', function () {
+            Array.prototype.forEach.call(filters, function (f) { f.value = ''; });
+            apply();
+        });
+    }
+    var sortCol = -1, sortDir = 1;
+    var sortBy = function (th) {
+        var col = parseInt(th.getAttribute('data-col'), 10);
+        var type = th.getAttribute('data-type');
+        sortDir = col === sortCol ? -sortDir : 1;
+        sortCol = col;
+        var keyed = rows.map(function (r) {
+            var c = r.cells[col];
+            return { row: r, key: type === 'number' ? (parseFloat(c.getAttribute('data-value')) || 0) : cellText(c) };
+        });
+        keyed.sort(function (a, b) {
+            return (type === 'number' ? a.key - b.key : collator.compare(a.key, b.key)) * sortDir;
+        });
+        rows = keyed.map(function (k) { return k.row; });
+        var frag = document.createDocumentFragment();
+        rows.forEach(function (r) { frag.appendChild(r); });
+        tbody.insertBefore(frag, empty);
+        table.querySelectorAll('.ca-sortable').forEach(function (h) {
+            var on = h === th;
+            h.classList.toggle('ca-sorted', on);
+            var icon = h.querySelector('.ca-sort-icon');
+            if (icon) { icon.className = 'ti ca-sort-icon ' + (on ? (sortDir === 1 ? 'ti-sort-ascending' : 'ti-sort-descending') : 'ti-arrows-sort'); }
+            h.setAttribute('aria-sort', on ? (sortDir === 1 ? 'ascending' : 'descending') : 'none');
+        });
+    };
+    table.querySelectorAll('.ca-sortable').forEach(function (th) {
+        th.addEventListener('click', function () { sortBy(th); });
+        th.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); sortBy(th); } });
+    });
+    var modal = document.getElementById('ca-tickets-modal');
+    table.addEventListener('click', function (ev) {
+        var link = ev.target.closest('.ca-credit-link');
+        if (!link || !modal || !window.bootstrap) { return; }
+        ev.preventDefault();
+        modal.querySelector('.modal-title').textContent = link.getAttribute('data-title');
+        modal.querySelector('iframe').src = link.getAttribute('data-url');
+        bootstrap.Modal.getOrCreateInstance(modal).show();
+    });
+    if (modal) {
+        modal.addEventListener('hidden.bs.modal', function () { modal.querySelector('iframe').src = 'about:blank'; });
+    }
+})();
+JS;
+        echo Html::scriptBlock($caTableJs);
     }
 
     echo "</div></div>"; // col, creditalert-layout row
@@ -502,7 +697,7 @@ JS;
     echo "<form method='get' action='{$formAction}' id='creditalert-consumptions-form' class='mb-3'>";
     echo Html::hidden('view', ['value' => 'consumptions']);
     echo "<div class='card mb-3 creditalert-filter-card'>";
-    echo "<div class='card-header creditalert-filter-header'>";
+    echo "<div class='card-header creditalert-filter-header' data-creditalert-toggle='creditalert-filter-body' tabindex='0'>";
     echo "<span class='creditalert-filter-icon'><i class='ti ti-search'></i></span>";
     echo "<h3 class='creditalert-filter-title'>" . $esc(__('Consommations — filtrage par type de crédit et par client', 'creditalert')) . "</h3>";
     echo "<div class='ms-auto d-flex align-items-center gap-1'>";
@@ -969,6 +1164,7 @@ JS;
 })();
 JS;
     echo Html::scriptBlock($js);
+    echo Html::scriptBlock($headerToggleJs);
 
     if (isset($_GET['search'])) {
         $validSearch = true;

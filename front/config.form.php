@@ -33,7 +33,13 @@ if (!$from_tab) {
 }
 
 // --- Onglets internes (style GLPI natif) ---
-echo "<ul class='nav nav-tabs mb-3' id='creditalert_config_tabs' role='tablist'>";
+echo "<style>
+.nav.creditalert-tabs .nav-link { color: var(--tblr-secondary, #6c757d); padding-left: .75rem; padding-right: .75rem; }
+.nav.creditalert-tabs .nav-item + .nav-item { margin-left: 0; }
+.nav.creditalert-tabs .nav-link:hover, .nav.creditalert-tabs .nav-link:focus { color: var(--tblr-body-color); }
+.nav.creditalert-tabs .nav-link.active { color: var(--tblr-body-color); font-weight: 600; }
+</style>";
+echo "<ul class='nav nav-tabs nav-bordered creditalert-tabs mb-3' id='creditalert_config_tabs' role='tablist'>";
 echo "<li class='nav-item' role='presentation'>";
 echo "<a class='nav-link active' id='creditalert-tab-general-btn' href='#creditalert-tab-general' role='tab'"
     . " onclick='return creditalertShowTab(event, \"creditalert-tab-general\")'>"
