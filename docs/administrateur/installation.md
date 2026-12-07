@@ -11,7 +11,7 @@ nav_order: 1
 | Composant | GLPI 11 (branche `GLPI_11`) | GLPI 12 (branche `GLPI_12`) |
 |---|---|---|
 | GLPI | 11.0.x | 12.0.x |
-| Version du plugin | 1.2.x | 1.3.x |
+| Version du plugin | 1.2.x | 1.2.x (même numéro que pour GLPI 11) |
 | PHP | 8.2 ou plus | 8.3 ou plus |
 | Plugin Crédit | **Obligatoire**, série 1.15 | **Obligatoire**, série 1.16 |
 | Cron système de GLPI | Pour les mails d'alerte (voir [Tâche automatique](taches.md)) | idem |
@@ -48,15 +48,14 @@ et **Activer** si GLPI l'a désactivé. Les réglages, seuils par client et rech
 La mise à jour reprend aussi ce que les anciennes versions avaient laissé : favoris maison changés en recherches
 sauvegardées de GLPI, tâche automatique renommée (avec ses réglages), anciennes tables et colonnes retirées.
 
-### Republication sous le même numéro
+### Correction du 08/11/2026, sous le même numéro
 
-Une correction peut être publiée sous le même numéro de version : GLPI ne propose alors pas « Mettre à jour ». Le
-CHANGELOG dit si la base change. Pour la republication du 08/11/2026, **copier les fichiers suffit**. Pour reposer
-aussi le commentaire en français de la tâche automatique, relancer l'installation en ligne de commande (rien n'est
-perdu) :
+Le 08/11/2026, une correction a été publiée sous le même numéro de version : GLPI ne propose alors pas « Mettre à
+jour », et **copier les fichiers suffit**. Pour reposer aussi le commentaire en français de la tâche automatique,
+relancer l'installation en ligne de commande (rien n'est perdu) :
 
 ```bash
-cd /var/www/html/glpi11   # ou glpi12
+cd /var/www/glpi   # dossier de GLPI
 sudo -u www-data php bin/console plugin:install creditalert --username=glpi --force
 sudo -u www-data php bin/console plugin:activate creditalert
 ```

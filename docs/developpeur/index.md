@@ -30,8 +30,11 @@ Pour qui reprend le code du plugin. Clé technique : `creditalert` (dossier, tab
 
 | Branche | GLPI | Version | Particularités |
 |---|---|---|---|
-| `GLPI_11` | 11.0.x | 1.2.x | Branche par défaut ; ce site est publié depuis son dossier `docs/`. Crochet `csrf_compliant`, jetons CSRF dans les formulaires et l'AJAX. |
-| `GLPI_12` | 12.0.x | 1.3.x | `static string $rightname` (propriétés typées par GLPI 12) ; pas de jeton CSRF (GLPI 12 contrôle `Sec-Fetch-Site` / `Origin`) ; pas d'`include` de `inc/includes.php` ; `htmlescape()` au lieu de `Html::entities_deep()` / `cleanInputText()` ; exceptions HTTP (`BadRequestHttpException`, `AccessDeniedHttpException`) au lieu de `Html::displayErrorAndDie()` / `displayRightError()` ; `Glpi\DBAL\QueryExpression` et `html_entity_decode()` au lieu des classes retirées `QueryExpression` et `Glpi\Toolbox\Sanitizer`. |
+| `GLPI_11` | 11.0.x | 1.2.x | Branche par défaut ; la documentation se lit dans le dossier `docs/` de chaque branche, sur le Forgejo. Crochet `csrf_compliant`, jetons CSRF dans les formulaires et l'AJAX. |
+| `GLPI_12` | 12.0.x | 1.2.x | `static string $rightname` (propriétés typées par GLPI 12) ; pas de jeton CSRF (GLPI 12 contrôle `Sec-Fetch-Site` / `Origin`) ; pas d'`include` de `inc/includes.php` ; `Glpi\DBAL\QueryExpression` seulement (GLPI 12 n'a plus la classe globale `QueryExpression`, que `front/ticket.reassigncredit.php` utilise encore en 11). |
+
+Les deux branches utilisent `htmlescape()` et les exceptions HTTP de GLPI (`BadRequestHttpException`,
+`AccessDeniedHttpException`).
 
 Toute correction se fait sur les **deux** branches, avec le même texte de CHANGELOG (en-têtes de version propres à
-chaque série). Le dépôt de référence est `GLPI_PLUGIN_JORIS/creditalert` sur le Forgejo de JCD (copie sur GitHub : `GLPI-JCD/creditalert`) ; la branche `GLPI_10` est historique.
+chaque série). Le dépôt de référence est `GLPI_PLUGIN_JORIS/creditalert` sur le Forgejo de JCD ; la branche `GLPI_10` est historique.

@@ -11,41 +11,43 @@ if ($credit_id <= 0) {
 $config = PluginCreditalertConfig::getConfig();
 
 $creditTable = $config['credit_table'];
-$consumptionTable = $config['consumption_table'];
-$fieldTicket = $config['field_ticket'];
-$fieldFk = $config['field_fk_usage'];
-$fieldUsed = $config['field_used'];
 
 /** @var DBmysql $DB */
 global $DB, $CFG_GLPI;
 
-$tickets = [];
-foreach ($DB->request([
-    'SELECT' => [
-        'glpi_tickets.id AS id',
-        'glpi_tickets.name AS name',
-        'glpi_tickets.status AS status',
-        'glpi_tickets.date AS date',
-        "$consumptionTable.$fieldUsed AS consumed",
-        "$consumptionTable.date_creation AS consume_date",
-    ],
-    'FROM'   => $consumptionTable,
-    'LEFT JOIN' => [
-        'glpi_tickets' => [
-            'ON' => [
-                'glpi_tickets' => 'id',
-                $consumptionTable => $fieldTicket,
-            ],
-        ],
-    ],
-    'WHERE'  => [
-        $consumptionTable . '.' . $fieldFk => $credit_id,
-    ],
-]) as $row) {
-    $tickets[] = $row;
+// Le crédit doit appartenir aux entités de la session (entités parentes comprises s'il est récursif) : même contrôle
+// que le plugin Crédit (PluginCreditEntity::canConsumeVoucher, front/ticket.php).
+$fieldEntity = (string) ($config['field_entity'] ?? '') !== '' ? (string) $config['field_entity'] : 'entities_id';
+$creditSelect = ["$creditTable.$fieldEntity AS entities_id"];
+if ($DB->fieldExists($creditTable, 'is_recursive')) {
+    $creditSelect[] = "$creditTable.is_recursive AS is_recursive";
+}
+$credit = $DB->request([
+    'SELECT' => $creditSelect,
+    'FROM'   => $creditTable,
+    'WHERE'  => ["$creditTable.id" => $credit_id],
+    'LIMIT'  => 1,
+])->current();
+if (
+    !is_array($credit)
+    || !Session::haveAccessToEntity((int) $credit['entities_id'], (bool) ($credit['is_recursive'] ?? false))
+) {
+    throw new \Glpi\Exception\Http\AccessDeniedHttpException();
 }
 
+// Crédit récursif d'une entité parente : seulement les tickets des entités actives (liste et CSV), ce crédit servant
+// aussi aux entités sœurs. Les autres consommations sont seulement comptées.
+$creditTickets = PluginCreditalertConsumption::getCreditTickets($credit_id);
+$tickets = $creditTickets['rows'];
+$hiddenCount = $creditTickets['hidden'];
+
 if (isset($_GET['export']) && $_GET['export'] === 'csv') {
+    // Mêmes consommations que la liste
+    $consumptionIds = array_values(array_filter(array_map('intval', array_column($tickets, 'consumption_id'))));
+    if (empty($consumptionIds)) {
+        throw new \Glpi\Exception\Http\BadRequestHttpException(__('Aucun element selectionne.', 'creditalert'));
+    }
+
     PluginCreditalertConfig::ensureViews();
 
     $view = 'glpi_plugin_creditalert_vconsumptions';
@@ -86,6 +88,7 @@ if (isset($_GET['export']) && $_GET['export'] === 'csv') {
         ],
         'WHERE' => [
             "$view.credit_id" => $credit_id,
+            "$view.id"        => $consumptionIds,
         ],
         'ORDER' => [
             "$view.id",
@@ -300,6 +303,20 @@ echo "<div class='d-flex justify-content-end mb-2'>";
 $exportUrl = $CFG_GLPI['root_doc'] . '/plugins/creditalert/front/credittickets.php?credit_id=' . $credit_id . '&export=csv';
 echo "<a class='btn btn-secondary' href='$exportUrl'>" . __('Export CSV') . "</a>";
 echo "</div>";
+
+if ($hiddenCount > 0) {
+    echo "<div class='alert alert-info' id='creditalert-hidden-consumptions'>"
+        . htmlescape(sprintf(
+            _n(
+                '%d consommation sur un ticket d\'une autre entité n\'est pas listée. Elle compte dans la quantité consommée du crédit.',
+                '%d consommations sur des tickets d\'autres entités ne sont pas listées. Elles comptent dans la quantité consommée du crédit.',
+                $hiddenCount,
+                'creditalert'
+            ),
+            $hiddenCount
+        ))
+        . "</div>";
+}
 
 echo "<div class='table-responsive'>";
 echo "<table class='table table-hover'>";

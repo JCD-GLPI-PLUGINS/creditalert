@@ -19,7 +19,7 @@ nav_order: 4
 En mode CLI, il faut que le cron système de GLPI tourne sur le serveur :
 
 ```
-* * * * * www-data /usr/bin/php /var/www/html/glpi11/front/cron.php
+* * * * * www-data /usr/bin/php /var/www/glpi/front/cron.php
 ```
 
 Le bouton **Exécuter** lance la tâche tout de suite, pour un essai.
@@ -68,4 +68,4 @@ l'expéditeur réglé dans Configuration → Notifications → Configuration des
 GLPI limite le nombre d'actions automatiques lancées à chaque passage du cron (**Configuration → Générale → Système →
 Nombre maximal d'actions automatiques par passage**). Les tâches des plugins dont la classe est en
 `GlpiPlugin\…`, comme celle-ci, passent **après** les autres. Si chaque passage est plein, la tâche creditalert n'a
-jamais sa place : regardez `files/_log/cron.log` et augmentez ce nombre (10 en production depuis octobre 2026).
+jamais sa place : regardez `files/_log/cron.log` et augmentez ce nombre.

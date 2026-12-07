@@ -16,6 +16,11 @@ $ticket = new Ticket();
 if (!$ticket->getFromDB($ticketId)) {
     throw new \Glpi\Exception\Http\BadRequestHttpException(__('Ticket introuvable.', 'creditalert'));
 }
+// Ticket visible par l'utilisateur (entité comprise), comme l'onglet du plugin Crédit : le droit « modifier les
+// entités » testé ensuite ne regarde pas l'entité du ticket.
+if (!$ticket->can($ticketId, READ)) {
+    throw new \Glpi\Exception\Http\AccessDeniedHttpException();
+}
 
 $canedit = false;
 if (Session::haveRight(Entity::$rightname, UPDATE)) {

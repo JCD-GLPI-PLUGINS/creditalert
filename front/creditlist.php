@@ -577,7 +577,7 @@ JS;
     // Entités facultatives (chacune avec ses sous-entités ; aucune = toutes celles de la session), types de
     // crédit (le nom du crédit contient l'un des mots), dates appliquées aux tickets ou à la période du crédit.
     $entityIds = PluginCreditalertConsumption::normalizeEntityIds($_GET['entities_id'] ?? []);
-    $entityScope = PluginCreditalertConsumption::getEntityScope($entityIds);
+    $entityScope = PluginCreditalertConsumption::getEntityScope($entityIds, true);
     $singleEntityId = count($entityIds) === 1 ? $entityIds[0] : 0;
     $types = PluginCreditalertConsumption::parseTypes($_GET['types'] ?? []);
     $dateBegin = $getString('date_begin');

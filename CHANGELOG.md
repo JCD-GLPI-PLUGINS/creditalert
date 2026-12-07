@@ -1,5 +1,72 @@
 # Journal des changements
 
+## 1.2.4 — 2026-12-07
+
+**Correctifs de sécurité.** Quatre écrans ne contrôlaient pas l'entité de ce qu'ils montraient ou modifiaient. En
+changeant un numéro dans l'adresse, un utilisateur du plugin pouvait voir les tickets et les tâches d'un client hors de
+ses entités, ou déplacer ses consommations. Depuis les écrans du plugin, l'usage normal ne change pas : ils ne
+proposent déjà que vos entités.
+
+- **Tickets d'un crédit** (clic sur la quantité consommée dans la Synthèse, ou sur le nom du crédit dans « Alertes de
+  crédit ») et leur **Export CSV** : le crédit doit être d'une de vos entités actives, ou être un crédit récursif
+  (« Sous-entités » à Oui dans le plugin Crédit) posé sur une entité parente de l'une d'elles. Sinon, la page répond
+  « Accès refusé ». Un tel crédit sert aussi aux autres sous-entités : quand son entité n'est pas une de vos entités
+  actives, la liste et le CSV ne montrent plus que les tickets de vos entités actives. Avant, par une adresse tapée à
+  la main, un utilisateur limité à un site lisait le titre des tickets d'un site voisin imputés sur ce crédit et,
+  dans le CSV, leur description et leurs tâches publiques. Au-dessus de la liste, une phrase compte les
+  consommations non listées : « 1 consommation sur un ticket d'une autre entité n'est pas listée. Elle compte dans la
+  quantité consommée du crédit. », ou au pluriel « 2 consommations sur des tickets d'autres entités ne sont pas
+  listées. Elles comptent dans la quantité consommée du crédit. ». Si l'entité du crédit est une de vos entités
+  actives, tous ses tickets restent listés, comme dans « Consommations par client ».
+- **Fenêtre « Réaffecter le crédit » du ticket** : il faut pouvoir voir le ticket. Avant, le droit de modifier les
+  entités suffisait pour ouvrir la fenêtre de n'importe quel ticket et y choisir les crédits de son client.
+- **Export XLSX / CSV des consommations** (« Exporter les lignes » et action « Exporter CSV / XLSX ») : seules les
+  lignes de vos entités actives sortent, comme dans le tableau.
+- **Réaffectation en masse** : refusée si le client de la recherche n'est pas dans vos entités actives. La fenêtre
+  affiche alors « Vous n'avez pas les droits requis pour réaliser cette action. » au lieu des crédits, et rien
+  n'est modifié.
+- CI : le test des règles (`.github/ci/test_regles.php`) pose les entités actives de la session et vérifie qu'une
+  réaffectation vers un client hors de ces entités est refusée. Il vérifie aussi les tickets d'un crédit partagé :
+  vu depuis une sous-entité, seulement les siens, les autres comptés à part ; vu depuis l'entité du crédit, ou
+  depuis la parente avec ses sous-entités, tous. Enfin, il vérifie que la page de ces tickets
+  (`front/credittickets.php`) lit sa liste par ce même contrôle, et que son CSV ne sort que les consommations de la
+  liste.
+
+**Entités actives.** Le plugin suit maintenant l'entité active, avec ou sans « Arborescence », comme les listes de
+GLPI.
+
+- **Vue sans « Arborescence »** : si vous regardez un client sans ses sous-entités, le champ « Crédits » de
+  « Consommations par client » et la liste « Nouveau crédit » de la réaffectation en masse ne proposent plus les
+  crédits de ses sites ou services. Avant, leurs noms apparaissaient quand même. Avec « Arborescence », rien ne
+  change.
+- **Réaffectation** : un crédit d'une sous-entité hors de votre vue est refusé (« Crédit cible introuvable, inactif
+  ou expiré »). C'est déjà la règle de la fenêtre « Réaffecter le crédit » du ticket.
+- **Seuils par entité** : le tableau ne montre que les entités de votre vue, et toute ligne affichée se modifie et
+  se supprime. Si aucune entité de votre vue n'a de seuil, il affiche « Aucun seuil par entité dans les entités
+  visibles. » (« Aucun seuil par entité défini. » quand aucun client n'en a). Pour régler un autre client, changez
+  d'entité active, ou choisissez une entité parente avec toutes ses sous-entités (bouton à double chevron du
+  sélecteur d'entité ; GLPI affiche alors « (Arborescence) »). Un envoi pour une entité hors de votre vue (page
+  restée ouverte après un changement d'entité, ou envoi forgé) est refusé et rien n'est enregistré : la page affiche
+  « Vous n'avez pas les droits requis pour réaliser cette action. » et remet le tableau à jour.
+- **Réaffectation en masse** : la fenêtre n'écrit « (et ses sous-entités) » après le client que si vos entités
+  actives comprennent des sous-entités de ce client ; leurs crédits sont alors proposés aussi. Avant, elle
+  l'écrivait toujours, même pour un client sans sous-entité.
+- La tâche automatique ne change pas : elle n'a pas de session et surveille toujours tous les crédits de toutes les
+  entités, chacun avec le seuil de son entité (sinon le seuil global).
+- CI : le test des règles vérifie aussi la vue avec et sans « Arborescence » (crédits du filtre, réaffectation,
+  « (et ses sous-entités) » de la réaffectation en masse, tableau des seuils et son texte quand il est vide), et que,
+  sans session, les sous-entités restent comprises.
+
+Aucun changement de base. Mise à jour : remplacer le dossier du plugin, puis « Mettre à jour » dans Configuration →
+Plugins (GLPI le propose, le numéro ayant changé), puis « Activer ».
+
+Ce qui peut surprendre : un lien gardé vers les tickets d'un crédit d'une autre entité répond maintenant « Accès
+refusé ». Après un changement d'entité active, relancez la recherche avant d'exporter ou de réaffecter. En vue sans
+« Arborescence », les crédits et les seuils des sous-entités n'apparaissent plus. Le lien d'un crédit partagé de
+l'entité parente, ouvert depuis un site, ne liste que les tickets de vos entités actives et le dit en une phrase ;
+si aucun n'en fait partie, son **Export CSV** affiche « Paramètres de requête invalides », comme pour un crédit
+sans consommation.
+
 ## 1.2.3 — 2026-11-20
 
 Licence (20/11/2026) : GNU GPL v3 ou ultérieure, la même pour tous les plugins ; texte complet dans `LICENSE`.
@@ -50,7 +117,8 @@ Copier les fichiers suffit : aucune modification de base. Sur une installation q
 - Liste des plugins : le lien du plugin mène à sa documentation en ligne ; nom de l'auteur.
 - Code retiré : la liste d'entités de la réaffectation en masse (`front/ajax/credits.php`) et la classe
   `PluginCreditalertCreditProvider`, que rien n'appelait.
-- **Documentation** : https://glpi-jcd.github.io/creditalert/ (guides utilisateur, administrateur et développeur).
+- **Documentation** (guides utilisateur, administrateur et développeur) :
+  https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_12/docs/index.md
 - CI : test des règles ci-dessus sur un vrai GLPI (`.github/ci/test_regles.php`).
 
 - **Nouveau nom : « Gestion des crédits »** dans la liste des plugins, le menu Outils, le titre de la page et l'onglet
@@ -87,9 +155,8 @@ Copier les fichiers suffit : aucune modification de base. Sur une installation q
 **Après la mise à jour : cliquer « Mettre à jour » dans Configuration → Plugins.**
 
 - Mails texte sans pièce jointe envoyés par la file d'attente de GLPI : plus d'avertissement « Undefined array
-  key "attach_documents_to_notifications_for_anonymous" » quand ce réglage manque dans la base de GLPI (vu en
-  production le 02/11/2026).
-- CI GitHub : syntaxe sur PHP 8.3 à 8.5, installation réelle dans GLPI 12.0.1, chargement de chaque classe,
+  key "attach_documents_to_notifications_for_anonymous" » quand ce réglage manque dans la base de GLPI.
+- CI : syntaxe sur PHP 8.3 à 8.5, installation réelle dans GLPI 12.0.1, chargement de chaque classe,
   parcours des pages et de leurs onglets.
 - **Affichage** : le message « Élément modifié » après l'enregistrement de la configuration affichait du code HTML
   (`<span class="d-flex …">`) au lieu du nom.
@@ -119,9 +186,9 @@ publiée) : depuis la 1.2.0, « Mettre à jour » applique tout d'un coup.
   `PluginCreditalertAlertTask` à `GlpiPlugin\Creditalert\AlertTask`. GLPI reconnaît la tâche d'un plugin au début
   du nom de sa classe, et « PluginCreditalert… » était pris pour une tâche du plugin credit : creditalert désactivé
   ou à mettre à jour, GLPI tentait quand même de la lancer, échouait sans dater son passage, et la reprenait en tête
-  de file à chaque minute — les tâches des autres plugins ne passaient plus (printgestion bloqué depuis le
-  06/10). Désormais, plugin inactif = tâche ignorée, comme pour tout plugin. La mise à jour migre la tâche en gardant
-  ses réglages (état, fréquence, dernier passage).
+  de file à chaque minute — les tâches des autres plugins ne passaient plus. Désormais, plugin inactif = tâche
+  ignorée, comme pour tout plugin. La mise à jour migre la tâche en gardant ses réglages (état, fréquence, dernier
+  passage).
 - **Alertes de crédit envoyées par la file d'attente des notifications de GLPI**, aussitôt, comme avant. Visibles
   dans Administration → File d'attente des notifications, tracées dans les journaux mail de GLPI. Un mail par
   destinataire.

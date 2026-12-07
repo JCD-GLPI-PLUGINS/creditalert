@@ -102,15 +102,24 @@ class PluginCreditalertConfig extends CommonDBTM
     /**
      * Render the per-entity thresholds table (reused by the config page and the
      * AJAX endpoint to refresh in place).
+     * Comme les listes de GLPI : seulement les entités actives de la session (toute ligne affichée est modifiable).
      */
     public static function renderEntityThresholdsTable(): string
     {
-        $rows = PluginCreditalertEntityConfig::getAllConfigs();
+        $allRows = PluginCreditalertEntityConfig::getAllConfigs();
+        $rows = array_values(array_filter(
+            $allRows,
+            static function (array $row): bool {
+                return Session::haveAccessToEntity((int) ($row['entities_id'] ?? -1));
+            }
+        ));
 
         if (empty($rows)) {
-            return "<div class='alert alert-info mb-0'>"
-                . htmlescape(__('Aucun seuil par entité défini.', 'creditalert'))
-                . "</div>";
+            // Des seuils existent hors des entités actives : ne pas dire qu'il n'y en a aucun
+            $message = empty($allRows)
+                ? __('Aucun seuil par entité défini.', 'creditalert')
+                : __('Aucun seuil par entité dans les entités visibles.', 'creditalert');
+            return "<div class='alert alert-info mb-0'>" . htmlescape($message) . "</div>";
         }
 
         $html  = "<div class='table-responsive'>";

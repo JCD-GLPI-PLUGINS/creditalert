@@ -6,8 +6,10 @@ nav_order: 3
 
 # Tests et CI
 
-Le workflow `.github/workflows/ci.yml` tourne à chaque poussée sur la branche (`GLPI_11` ou `GLPI_12`), sur les
-demandes de fusion, et à la demande (*workflow_dispatch*, pour une branche temporaire).
+Le workflow `.github/workflows/ci.yml` est prévu pour tourner à chaque poussée sur la branche (`GLPI_11` ou
+`GLPI_12`), sur les demandes de fusion, et à la demande (*workflow_dispatch*, pour une branche temporaire).
+Les Actions du Forgejo sont désactivées : la CI ne tourne que là où un exécuteur compatible GitHub Actions est
+branché. Lancez au moins la syntaxe et le test des règles avant chaque version.
 
 | Tâche | Ce qu'elle vérifie |
 |---|---|
@@ -22,8 +24,9 @@ demandes de fusion, et à la demande (*workflow_dispatch*, pour une branche temp
 ## Le test des règles
 
 `php .github/ci/test_regles.php <dossier GLPI>` démarre le noyau de GLPI (comme `front/cron.php`), crée ses propres
-données dans la base jetable de la CI (deux clients dont un avec une sous-entité, cinq crédits, quatre tickets, des
-tâches publique et privée, des consommations) et vérifie :
+données dans la base jetable de la CI (deux clients, dont un avec deux sous-entités, sept crédits dont un partagé
+avec les sous-entités, six tickets, des tâches publique et privée, des consommations, trois seuils par entité) et
+vérifie :
 
 | Règle | Contrôle |
 |---|---|
@@ -31,23 +34,27 @@ tâches publique et privée, des consommations) et vérifie :
 | Tâche automatique | `getAlertCandidates()` garde un crédit actif en avertissement, écarte un crédit inactif et un crédit expiré. |
 | Synthèse | Colonnes par défaut posées à l'installation, pas de doublon au second appel. |
 | Exports | `getTasksByTicket()` sans les tâches privées par défaut, avec sur demande. |
-| Réaffectation | Refus sans `RIGHT_REASSIGN` ; crédit d'une sous-entité accepté ; crédit d'un autre client, inactif ou expiré refusé ; consommation d'un autre client laissée ; ligne « Autre ticket » ignorée ; ticket clos refusé sans le droit de modifier les entités. |
+| Réaffectation | Refus sans `RIGHT_REASSIGN` ; crédit d'une sous-entité accepté ; crédit d'un autre client, inactif ou expiré refusé ; consommation d'un autre client laissée ; client hors des entités actives refusé (`noright`, rien de modifié) ; ligne « Autre ticket » ignorée ; ticket clos refusé sans le droit de modifier les entités. |
+| Entités actives | Vue récursive : crédit de la sous-entité proposé dans le filtre ; vue non récursive : absent du filtre et de la liste de réaffectation, réaffectation vers lui refusée (`ko`) ; fenêtre de la réaffectation en masse : « (et ses sous-entités) » absent en vue non récursive, présent en vue récursive ; sans session, `getEntityScope()` garde les sous-entités ; tableau des seuils limité aux entités actives, et « Aucun seuil par entité dans les entités visibles. » pour une vue sur une entité sans seuil (CI-A2). |
+| Tickets d'un crédit | `getCreditTickets()` sur un crédit partagé avec les sous-entités, posé sur CI-A et consommé par un ticket de CI-A1 et un de CI-A2 : vue sur CI-A1, seulement le ticket de CI-A1, l'autre compté à part (`hidden` = 1) ; vue sur CI-A seule, ou sur CI-A avec ses sous-entités : les deux, aucun compté à part. Dans `front/credittickets.php` (code lu sans les commentaires) : liste lue par `getCreditTickets()`, CSV limité aux consommations de la liste. |
+
+Avant les contrôles de réaffectation, le test pose les entités actives de la session (le premier client et sa
+sous-entité, pas le second), comme pour un utilisateur connecté. Sans elles, `Session::haveAccessToEntity()` refuse
+tout.
 
 Chaque contrôle affiche `OK` ou `FAIL` ; tous sont joués, et le script sort en erreur si l'un d'eux échoue.
 
 ## Avant de pousser
 
-Pas de PHP sur le poste de développement : le PHP portable du scratchpad sert à `php -l` sur les fichiers touchés,
-et un premier essai se fait sur le GLPI 12 de test (`I:\glpi12`) avant la production (`I:\glpi11`). Les fichiers sont
-en fins de ligne Unix (`git ls-files --eol`).
+Lancer `php -l` sur les fichiers touchés, puis faire un essai sur un GLPI de test avant la production. Les fichiers
+sont en fins de ligne Unix (`git ls-files --eol`).
 
 ## Versions et releases
 
 - Numéro dans `setup.php` (`PLUGIN_CREDITALERT_VERSION`) et `plugin.xml`, bornes `PLUGIN_CREDITALERT_MIN_GLPI` /
   `MAX_GLPI`.
-- Chaque version a sa section dans `CHANGELOG.md` ; la release GitHub en reprend le contenu.
+- Chaque version a sa section dans `CHANGELOG.md` ; la version publiée sur le Forgejo en reprend le contenu.
 - Tags : `creditalert-<version>_glpi11` et `creditalert-<version>_glpi12` (le motif sert au test de mise à jour).
-- **Pas de changement de base** : la correction peut être republiée sous le même numéro (tag déplacé sur le nouveau
-  commit, notes complétées). **Changement de base** (table, colonne) : nouvelle version, migration dans
-  `sql/install.php`, nouvelle release.
+- Une correction publiée prend toujours un nouveau numéro de version, avec son étiquette et sa version publiée, que
+  la base change ou non. **Changement de base** (table, colonne) : en plus, la migration dans `sql/install.php`.
 - Le lien du plugin (`homepage`) mène au site de documentation.

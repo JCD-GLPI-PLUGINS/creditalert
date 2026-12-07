@@ -39,8 +39,8 @@ modifie un crédit que dans un cas : quand vous **réaffectez** la consommation 
 
 | GLPI | Version du plugin | Branche |
 |---|---|---|
-| GLPI 11.0.x | 1.2.3 | `GLPI_11` |
-| GLPI 12.0.x | 1.2.3 | `GLPI_12` |
+| GLPI 11.0.x | 1.2.4 | `GLPI_11` |
+| GLPI 12.0.x | 1.2.4 | `GLPI_12` |
 
 Les écrans sont les mêmes dans les deux versions. Les captures de cette documentation viennent d'une instance de
 test : **toutes les données sont fictives** (clients, tickets, techniciens).

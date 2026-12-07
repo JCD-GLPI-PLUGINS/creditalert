@@ -23,9 +23,16 @@ nav_order: 5
 | Trop de mails pour un même crédit | Une alerte repart à chaque changement (chaque consommation au-dessus du seuil) | Relever le seuil du client ([Seuils par entité](configuration.md)) |
 | Statuts incohérents, quantités à zéro | Correspondance avec le plugin Crédit faussée (table ou colonne modifiée) | Remettre les valeurs par défaut, sauvegarder : les vues sont reconstruites |
 | La Synthèse n'affiche que l'ID et l'entité | Les colonnes d'un utilisateur ont été vidées | Bouton des colonnes en haut à droite de la liste |
-| « Crédit cible introuvable, inactif ou expiré » | Le crédit choisi n'est pas un crédit actif et non expiré du client (ou de ses sous-entités) | Vérifier le crédit dans le plugin Crédit |
+| « Crédit cible introuvable, inactif ou expiré » | Le crédit choisi n'est pas un crédit actif et non expiré du client (ou de ses sous-entités visibles dans votre vue) | Vérifier le crédit dans le plugin Crédit |
 | Le bouton ⇄ manque sur un ticket clos | Il faut le droit GLPI de modifier les entités | [Droits](droits.md) |
+| « Accès refusé » en ouvrant les tickets d'un crédit | Le crédit est d'une entité hors des entités actives (lien gardé, adresse reçue d'un collègue) | Choisir une entité active qui contient ce client ; sinon, ouvrir ce client au profil |
+| Au-dessus des tickets d'un crédit : « … n'est pas listée » ou « … ne sont pas listées » | Crédit récursif d'une entité parente, ouvert depuis une sous-entité : seuls les tickets des entités actives sont listés, et exportés. La quantité consommée compte tout le crédit | Choisir l'entité parente avec toutes ses sous-entités (bouton à double chevron du sélecteur d'entité), si le profil la donne |
+| « Paramètres de requête invalides » avec **Export CSV** des tickets d'un crédit | Aucun ticket listé : crédit sans consommation, ou consommé seulement par des tickets d'autres entités | Rien à exporter ; sinon, comme la ligne au-dessus |
+| « Vous n'avez pas les droits requis pour réaliser cette action. » dans **Réaffecter le crédit** sur plusieurs lignes | Le client de la recherche n'est pas dans les entités actives (entité changée depuis la recherche) | Relancer la recherche dans la bonne entité |
+| L'export a moins de lignes que le tableau | Entité active changée depuis la recherche : seules les lignes des entités actives sont exportées | Relancer la recherche, puis exporter |
 | « Aucun élément sélectionné. » à l'export | La recherche ne trouve aucune ligne | Élargir les filtres |
+| Un seuil par entité n'apparaît plus dans le tableau, ou le tableau affiche « Aucun seuil par entité dans les entités visibles. » | Votre entité active ne le contient pas (vue sans « Arborescence », ou autre client) | Changer d'entité active, ou choisir une entité parente avec toutes ses sous-entités (bouton à double chevron du sélecteur d'entité) |
+| « Vous n'avez pas les droits requis… » dans **Seuils par entité** | L'entité active a changé depuis l'ouverture de la page (autre onglet) | Recharger la page |
 
 ## Vérifier les deux vues
 
