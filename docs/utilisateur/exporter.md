@@ -26,6 +26,8 @@ sur **Exporter les lignes**. Une fenêtre s'ouvre :
 - **Format d'export** : **Excel (XLSX)** par défaut, ou **CSV**.
 
 Cliquez sur **Exporter** : le fichier se télécharge, avec **toutes** les lignes trouvées, sur toutes les pages.
+Seules les lignes de vos entités actives y sont, comme dans le tableau : si vous avez changé d'entité depuis la
+recherche, relancez-la avant d'exporter.
 
 Pour n'exporter que quelques lignes, cochez-les dans le tableau, puis **Actions → Exporter CSV / XLSX** : la même
 fenêtre propose les mêmes choix.

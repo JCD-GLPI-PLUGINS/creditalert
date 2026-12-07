@@ -27,8 +27,9 @@ que vous voyez dans GLPI.
 
 ### Entité (optionnel)
 
-Le ou les clients. Chaque client choisi compte **avec ses sous-entités** (ses sites, ses services). Laissez le champ
-vide pour chercher sur l'ensemble des clients.
+Le ou les clients. Chaque client choisi compte **avec ses sous-entités** (ses sites, ses services), seulement celles
+que vous voyez : si votre entité active n'est pas en « Arborescence », ses sous-entités n'en font pas partie, comme
+partout dans GLPI. Laissez le champ vide pour chercher sur l'ensemble des clients.
 
 ### Dates
 
@@ -45,7 +46,7 @@ a été fait en octobre*, mettez les dates du mois et gardez **tickets**.
 ### Mode de filtre
 
 - **Par crédits** (le plus courant) : la recherche part des crédits. Dès que vous choisissez un client, un champ
-  **Crédits** apparaît : il propose les crédits de ce client et de ses sous-entités, réduits aux types saisis. Chaque
+  **Crédits** apparaît : il propose les crédits de ce client et de ses sous-entités visibles dans votre vue, réduits aux types saisis. Chaque
   crédit porte trois repères : le client, **Actif** ou **Inactif**, et sa date de début.
 
   ![Le champ Crédits, avec ses repères](../images/conso_credits.png)

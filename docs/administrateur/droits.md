@@ -25,11 +25,16 @@ rien déplacer.
 
 Le plugin s'appuie sur les objets de GLPI ; leurs droits natifs s'appliquent :
 
-- l'**entité** : chacun ne voit que les crédits, consommations et tickets des entités de son profil ;
+- l'**entité** : chacun ne voit que les crédits et les consommations des entités de son profil. Une consommation est
+  rangée sous l'entité de son crédit, même si son ticket est d'une sous-entité. Le plugin le vérifie aussi quand une
+  adresse est tapée à la main : la liste des tickets d'un crédit (et son CSV) refuse un crédit hors des entités
+  actives, sauf un crédit récursif posé sur une entité parente de l'une d'elles ; pour ce dernier, elle ne montre que
+  les tickets des entités actives et compte les autres à part. La réaffectation refuse un client hors des entités
+  actives ; les exports ne sortent que les lignes des entités actives ;
 - **Tickets** (modification) : pour réaffecter le crédit d'un ticket encore ouvert ;
 - **Entités** (modification) : pour réaffecter le crédit d'un ticket **résolu ou clos** (corrections de fin d'année,
   par exemple). Sans ce droit, le bouton n'apparaît pas sur ces tickets et l'action sur plusieurs lignes les laisse de
-  côté ;
+  côté. Ce droit ne suffit pas seul : le ticket doit être visible dans vos entités ;
 - **Recherches sauvegardées** : pour enregistrer des recherches publiques.
 
 ## Profils types

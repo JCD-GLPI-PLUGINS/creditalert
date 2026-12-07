@@ -44,8 +44,19 @@ Il vous faut le droit **Réaffecter un crédit**. Sur un ticket résolu ou clos,
 entités. Voir [Corriger le crédit d'un ticket](reaffecter.md).
 
 **Le crédit que je cherche n'est pas proposé dans « Nouveau crédit ».**
-Seuls les crédits actifs et non expirés du client du ticket (et de ses sous-entités) sont proposés. Un crédit de
+Seuls les crédits actifs et non expirés du client du ticket (et de ses sous-entités visibles dans votre vue) sont
+proposés. Un crédit de
 l'année suivante qui n'a pas encore été créé dans le plugin Crédit n'apparaît pas non plus.
+
+**« Accès refusé » en ouvrant les tickets d'un crédit.**
+Le crédit appartient à un client hors de vos entités actives, par exemple avec un lien gardé ou reçu d'un collègue.
+Changez d'entité active pour celle du client. Si elle n'est pas proposée, demandez-la à votre administrateur.
+
+**Au-dessus des tickets d'un crédit : « … consommations sur des tickets d'autres entités ne sont pas listées ».**
+Ce crédit est posé sur une entité parente et sert aussi à ses sous-entités. Votre entité active est l'une de ces
+sous-entités : la liste, comme son **Export CSV**, ne montre que les tickets de vos entités actives. Les autres
+comptent quand même dans la quantité consommée du crédit. Pour tout voir, choisissez l'entité parente avec toutes
+ses sous-entités (bouton à double chevron du sélecteur d'entité), si votre profil vous la donne.
 
 **La Synthèse n'affiche que deux colonnes.**
 Vous avez retiré les colonnes à un moment. Avec le bouton des colonnes, en haut à droite du tableau, ajoutez celles

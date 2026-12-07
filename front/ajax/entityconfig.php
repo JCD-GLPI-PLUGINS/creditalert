@@ -20,6 +20,18 @@ $action  = (string) ($_POST['action'] ?? '');
 $success = true;
 $message = '';
 
+// Comme les listes de GLPI : seulement les entités actives de la session (refus propre, rien n'est enregistré)
+$eid = (int) ($_POST['entities_id'] ?? 0);
+if (in_array($action, ['add', 'update', 'delete'], true) && $eid > 0 && !Session::haveAccessToEntity($eid)) {
+    http_response_code(403);
+    echo json_encode([
+        'success' => false,
+        'message' => __("You don't have permission to perform this action."),
+        'html'    => PluginCreditalertConfig::renderEntityThresholdsTable(),
+    ]);
+    return;
+}
+
 switch ($action) {
     case 'add':
     case 'update':

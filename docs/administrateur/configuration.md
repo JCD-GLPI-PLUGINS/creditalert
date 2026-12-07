@@ -9,6 +9,8 @@ nav_order: 3
 **Où :** Configuration → Plugins → clic sur **Gestion des crédits** ; ou Configuration → Générale → onglet
 **Configuration de la gestion des crédits** ; ou l'icône de configuration en haut de la page Outils → Gestion des
 crédits. Il faut le droit **Gérer la configuration**.
+Sur GLPI 12, Configuration → Générale (où mène aussi le lien de Configuration → Plugins) est une *Zone sensible* :
+GLPI vous demande d'abord de confirmer votre identité (votre mot de passe, par exemple).
 
 La page a deux onglets : **Configuration générale** et **Seuils par entité**.
 
@@ -81,3 +83,9 @@ généraux.
 > Un réglage par entité vaut pour les crédits de **cette entité exactement**, pas pour ceux de ses sous-entités.
 > Changer un seuil peut faire repartir une alerte pour les crédits concernés qui sont au-dessus : le mail porte alors
 > le nouveau seuil.
+
+> Le tableau ne montre que les entités de votre vue (entité active, avec ou sans « Arborescence »), comme les listes
+> de GLPI. Si aucune n'a de seuil, il affiche « Aucun seuil par entité dans les entités visibles. » (« Aucun seuil
+> par entité défini. » quand aucun client n'en a). Toute ligne affichée se modifie. Pour régler un autre client,
+> changez d'entité active. Un envoi pour une entité hors de votre vue est refusé : « Vous n'avez pas les droits
+> requis pour réaliser cette action. »

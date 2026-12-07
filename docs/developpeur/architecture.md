@@ -16,7 +16,7 @@ nav_order: 1
 | `inc/profile.class.php` | Droits et onglet du profil. |
 | `inc/config.class.php` | `PluginCreditalertConfig` (réglages, vues SQL, destinataires, seuil, nom des fichiers) et `PluginCreditalertEntityConfig` (seuils par entité). |
 | `inc/menu.class.php` | Entrée **Outils → Gestion des crédits**. |
-| `inc/consumption.class.php` | Liste « Consommations par client » : options de recherche, critères virtuels, actions de masse, réaffectation, lecture des tâches. |
+| `inc/consumption.class.php` | Liste « Consommations par client » : options de recherche, critères virtuels, actions de masse, réaffectation, lecture des tâches, tickets d'un crédit (`getCreditTickets()`). |
 | `inc/creditsummary.class.php` | Liste « Synthèse des crédits » (GLPI natif), colonnes par défaut. |
 | `inc/credititem.class.php` | Type des recherches sauvegardées de l'onglet « Alertes de crédit », rendu des statuts. |
 | `inc/alerttask.class.php` | Traitement de la tâche automatique : crédits à signaler, empreinte, envoi. |
@@ -25,9 +25,9 @@ nav_order: 1
 | `inc/savedsearch.class.php` | Boutons, panneau et recherche par défaut des recherches sauvegardées sur les formulaires du plugin. |
 | `front/creditlist.php` | La page à trois onglets. |
 | `front/config.form.php` | La configuration (aussi affichée comme onglet de Configuration → Générale). |
-| `front/credittickets.php` | Tickets d'un crédit et son export CSV. |
-| `front/consumptions.export.php` | Export XLSX / CSV des consommations choisies (identifiants passés en session). |
-| `front/ticket.reassigncredit.php` | Contenu de la fenêtre « Réaffecter le crédit » du ticket. |
+| `front/credittickets.php` | Tickets d'un crédit et son export CSV. Le crédit doit passer `Session::haveAccessToEntity()` (avec son `is_recursive`), sinon `AccessDeniedHttpException`. Lignes : `PluginCreditalertConsumption::getCreditTickets($creditId)`, qui renvoie `rows` et `hidden`. Entité du crédit active : toutes ses consommations, comme « Consommations par client ». Sinon (crédit vu par sa récursivité) : seulement les consommations dont le ticket passe `getEntitiesRestrictCriteria('glpi_tickets')`, ou n'existe plus ; `hidden` compte les autres (bandeau `#creditalert-hidden-consumptions`). Le CSV lit `glpi_plugin_creditalert_vconsumptions` avec les mêmes identifiants de consommation ; aucun : `BadRequestHttpException`. |
+| `front/consumptions.export.php` | Export XLSX / CSV des consommations choisies (identifiants passés en session), restreint aux entités actives (`getEntitiesRestrictCriteria()` sur `entities_id` de la vue `glpi_plugin_creditalert_vconsumptions` : l'entité du crédit, celle du ticket pour un « Autre ticket »). |
+| `front/ticket.reassigncredit.php` | Contenu de la fenêtre « Réaffecter le crédit » du ticket. Exige `Ticket::can($id, READ)`. |
 | `front/ajax/entityconfig.php` | Ajout, modification, suppression des seuils par entité (JSON). |
 | `front/ajax/filtercredits.php` | Liste « Crédits » du formulaire, rafraîchie quand les entités ou les types changent. |
 
@@ -145,6 +145,7 @@ flowchart LR
     A["Bouton du ticket<br/>ticket.reassigncredit.php"] --> R{"Règle commune"}
     B["Action de masse<br/>reassignConsumptions()"] --> R
     R --> R1["Droit RIGHT_REASSIGN"]
+    R --> R5["Ticket visible (bouton)<br/>ou entité dans la session (masse)"]
     R --> R2["Crédit cible de l'entité<br/>ou d'une sous-entité"]
     R --> R3["Crédit actif<br/>et non expiré"]
     R --> R4["Ticket modifiable et non résolu,<br/>sauf droit entity UPDATE"]
@@ -153,7 +154,17 @@ flowchart LR
 
 Le bouton du ticket travaille sur l'entité du ticket (et ses sous-entités visibles dans la session) ; l'action de masse
 sur l'entité unique du filtre. L'action de masse vérifie en plus que chaque consommation appartient à un crédit de ce
-périmètre.
+périmètre. L'entité du filtre arrive de la saisie : `showMassiveActionsSubForm()` et `reassignConsumptions()` la
+refusent si `Session::haveAccessToEntity()` est faux (message de droit, ou `error` = `noright`, sans rien modifier).
+
+`PluginCreditalertConsumption::getEntityScope($ids, true)` (pages web) croise les sous-entités avec
+`Session::getMatchingActiveEntities()`. Avec `false` (par défaut), aucun croisement : pour un appel sans session,
+comme le test des règles. La tâche automatique ne passe pas par cette méthode : elle lit tous les crédits de la vue
+`glpi_plugin_creditalert_vcredits`. Le filtre « Crédits », la réaffectation en masse (liste et contrôle) et la
+fenêtre du ticket suivent la même règle. `renderEntityThresholdsTable()` et `front/ajax/entityconfig.php` (403 en
+JSON) se limitent aux entités actives ; tableau vide : « Aucun seuil par entité défini. » s'il n'existe aucun seuil,
+sinon « Aucun seuil par entité dans les entités visibles. ». `showMassiveActionsSubForm()` n'écrit « (et ses
+sous-entités) » après le client que si `getEntityScope([$entité], true)` renvoie plus d'une entité.
 
 ## Recherches sauvegardées
 

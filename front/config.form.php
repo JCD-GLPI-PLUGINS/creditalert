@@ -348,7 +348,12 @@ $(function() {
             if (resp && typeof resp.html !== 'undefined') { \$table.html(resp.html); }
             flash(resp);
             if (cb) { cb(resp); }
-        }, 'json');
+        }, 'json').fail(function(xhr) {
+            // Refus (entité hors des entités actives, 403) : afficher le message renvoyé
+            var resp = xhr ? xhr.responseJSON : null;
+            if (resp && typeof resp.html !== 'undefined') { \$table.html(resp.html); }
+            flash(resp);
+        });
     }
 
     // Ajout rapide (l'utilisateur peut enchaîner les ajouts).

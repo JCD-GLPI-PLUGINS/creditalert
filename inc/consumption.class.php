@@ -474,14 +474,26 @@ JS;
                 . "</div>";
             return true;
         }
+        // Entité saisie : refusée si hors des entités de la session
+        if (!Session::haveAccessToEntity($entityId)) {
+            echo "<div class='alert alert-danger'>"
+                . htmlescape(__('You don\'t have permission to perform this action.'))
+                . "</div>";
+            return true;
+        }
 
         // Même règle que la fenêtre « Réaffecter le crédit » du ticket : crédits actifs et non expirés de l'entité du
-        // filtre et de ses sous-entités.
+        // filtre et de ses sous-entités actives. « (et ses sous-entités) » seulement s'il y en a dans la session (vue
+        // non récursive : aucune).
+        $withSubEntities = count(self::getEntityScope([$entityId], true)) > 1;
         echo "<div class='mb-3'>";
         echo "<label class='form-label mb-1'>" . htmlescape(__('Entité', 'creditalert')) . "</label>";
         echo "<div class='fw-semibold'>"
             . htmlescape(html_entity_decode((string) Dropdown::getDropdownName('glpi_entities', $entityId), ENT_QUOTES, 'UTF-8'))
-            . " <small class='text-muted fw-normal'>" . htmlescape(__('(et ses sous-entités)', 'creditalert')) . "</small></div>";
+            . ($withSubEntities
+                ? " <small class='text-muted fw-normal'>" . htmlescape(__('(et ses sous-entités)', 'creditalert')) . "</small>"
+                : '')
+            . "</div>";
         echo "</div>";
 
         $credits = array_filter(self::getCreditsForEntity($entityId), static function (array $credit): bool {
@@ -723,6 +735,11 @@ JS;
             $out['message'] = __('Veuillez sélectionner un crédit.', 'creditalert');
             return $out;
         }
+        // Entité saisie : refusée si hors des entités de la session
+        if (!Session::haveAccessToEntity($entityId)) {
+            $out['error'] = 'noright';
+            return $out;
+        }
 
         $config = PluginCreditalertConfig::getConfig();
         $creditTable = $config['credit_table'];
@@ -732,7 +749,7 @@ JS;
         $fieldActive = (string) ($config['field_is_active'] ?? '');
         $fieldEnd = (string) ($config['field_end_date'] ?? '');
         $consumptionTable = self::getSourceTable();
-        $scope = self::getEntityScope([$entityId]);
+        $scope = self::getEntityScope([$entityId], true);
 
         $creditWhere = ['id' => $newCreditId, $fieldEntity => $scope];
         if ($fieldActive !== '') {
@@ -860,6 +877,78 @@ JS;
         return $tasks;
     }
 
+    /**
+     * Tickets imputés sur un crédit, pour la liste « Tickets imputés sur ce crédit » et son CSV
+     * (front/credittickets.php).
+     *
+     * Crédit d'une entité active : toutes ses consommations, comme « Consommations par client » et son export (lignes
+     * rangées sous l'entité du crédit). Crédit vu seulement parce qu'il est récursif et posé sur une entité parente :
+     * seulement les tickets des entités actives, ce crédit servant aussi aux entités sœurs. Une consommation dont le
+     * ticket n'existe plus reste listée (rien à cacher).
+     *
+     * @return array{rows: array<int, array<string, mixed>>, hidden: int}
+     *         rows : consommations listées (consumption_id, id, name, status, date, consumed, consume_date) ;
+     *         hidden : nombre de consommations du crédit non listées
+     */
+    public static function getCreditTickets(int $creditId): array
+    {
+        /** @var DBmysql $DB */
+        global $DB;
+
+        $config = PluginCreditalertConfig::getConfig();
+        $creditTable = $config['credit_table'];
+        $fieldEntity = (string) ($config['field_entity'] ?? '') !== '' ? (string) $config['field_entity'] : 'entities_id';
+        $consumptionTable = self::getSourceTable();
+        $fieldTicket = (string) ($config['field_ticket'] ?? '') !== '' ? (string) $config['field_ticket'] : 'tickets_id';
+        $fieldFk = $config['field_fk_usage'];
+        $fieldUsed = $config['field_used'];
+
+        $where = ["$consumptionTable.$fieldFk" => $creditId];
+        $credit = $DB->request([
+            'SELECT' => ["$fieldEntity AS entities_id"],
+            'FROM'   => $creditTable,
+            'WHERE'  => ['id' => $creditId],
+            'LIMIT'  => 1,
+        ])->current();
+        if (!is_array($credit) || !Session::haveAccessToEntity((int) $credit['entities_id'])) {
+            $where[] = ['OR' => getEntitiesRestrictCriteria('glpi_tickets') + ['glpi_tickets.id' => null]];
+        }
+
+        $rows = [];
+        foreach ($DB->request([
+            'SELECT' => [
+                "$consumptionTable.id AS consumption_id",
+                'glpi_tickets.id AS id',
+                'glpi_tickets.name AS name',
+                'glpi_tickets.status AS status',
+                'glpi_tickets.date AS date',
+                "$consumptionTable.$fieldUsed AS consumed",
+                "$consumptionTable.date_creation AS consume_date",
+            ],
+            'FROM'   => $consumptionTable,
+            'LEFT JOIN' => [
+                'glpi_tickets' => [
+                    'ON' => [
+                        'glpi_tickets' => 'id',
+                        $consumptionTable => $fieldTicket,
+                    ],
+                ],
+            ],
+            'WHERE'  => $where,
+            'ORDER'  => ["$consumptionTable.id"],
+        ]) as $row) {
+            $rows[] = $row;
+        }
+
+        $total = $DB->request([
+            'COUNT' => 'cpt',
+            'FROM'  => $consumptionTable,
+            'WHERE' => [$fieldFk => $creditId],
+        ])->current();
+
+        return ['rows' => $rows, 'hidden' => max(0, (int) ($total['cpt'] ?? 0) - count($rows))];
+    }
+
     public static function getCreditsForEntity(int $entityId): array
     {
         /** @var DBmysql $DB */
@@ -935,6 +1024,12 @@ JS;
             $entityScope = array_values(array_unique(array_filter(array_map('intval', $entityScope))));
             if (empty($entityScope)) {
                 $entityScope = [$entityId];
+            }
+            // Comme les listes de GLPI : entités actives de la session seulement (vue non récursive : pas de
+            // sous-entités), même périmètre que reassignConsumptions()
+            $entityScope = (array) Session::getMatchingActiveEntities($entityScope);
+            if (empty($entityScope)) {
+                return [];
             }
             $where[$fieldEntity] = $entityScope;
         }
@@ -1125,10 +1220,13 @@ JS;
     /**
      * Entités choisies et toutes leurs sous-entités.
      *
+     * $activeOnly (pages web) : seulement celles qui sont aussi actives dans la session, comme les listes de GLPI
+     * (vue non récursive : pas de sous-entités). Sans session (console, test des règles), laisser false.
+     *
      * @param int[] $entityIds
      * @return int[]
      */
-    public static function getEntityScope(array $entityIds): array
+    public static function getEntityScope(array $entityIds, bool $activeOnly = false): array
     {
         $scope = [];
         foreach ($entityIds as $entityId) {
@@ -1139,6 +1237,9 @@ JS;
             foreach ($sons as $son) {
                 $scope[(int) $son] = (int) $son;
             }
+        }
+        if ($activeOnly) {
+            return empty($scope) ? [] : array_values(array_map('intval', (array) Session::getMatchingActiveEntities(array_values($scope))));
         }
         return array_values($scope);
     }
@@ -1210,7 +1311,7 @@ JS;
     }
 
     /**
-     * Crédits du champ « Crédits » du filtre : ceux des entités choisies (sous-entités comprises), réduits aux
+     * Crédits du champ « Crédits » du filtre : ceux des entités choisies (sous-entités actives comprises), réduits aux
      * noms qui contiennent l'un des types saisis ; pour un même nom, la période la plus récente d'abord.
      *
      * @param int[]    $entityIds
@@ -1232,7 +1333,7 @@ JS;
         $fieldActive = (string) ($config['field_is_active'] ?? '');
         $beginField = self::getCreditBeginField();
 
-        $where = ["$creditTable.$fieldEntity" => self::getEntityScope($entityIds)];
+        $where = ["$creditTable.$fieldEntity" => self::getEntityScope($entityIds, true)];
         if (!empty($types)) {
             $or = [];
             foreach ($types as $type) {

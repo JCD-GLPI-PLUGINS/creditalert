@@ -72,9 +72,11 @@ foreach ($DB->request([
             ],
         ],
     ],
+    // Lignes des seules entités de la session, comme la recherche d'où elles viennent : les identifiants peuvent
+    // arriver par l'action de masse, que GLPI ne contrôle pas ligne par ligne.
     'WHERE' => [
         "$view.id" => $ids,
-    ],
+    ] + getEntitiesRestrictCriteria($view),
     'ORDER' => [
         "$view.id",
     ],

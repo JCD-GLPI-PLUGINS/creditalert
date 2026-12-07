@@ -2,7 +2,7 @@
 <plugin xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://plugins.glpi-project.org/plugins/plugin.xsd">
   <name>creditalert</name>
   <display>Gestion des crédits</display>
-  <version>1.2.3</version>
+  <version>1.2.4</version>
   <author>REINERT Joris</author>
   <homepage>https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11/docs/index.md</homepage>
   <license>GPLv3+</license>

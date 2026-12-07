@@ -24,7 +24,7 @@ Une fenêtre s'ouvre (sur téléphone, elle monte du bas de l'écran) :
 
 1. Les consommations du ticket sont listées et **toutes cochées** : décochez celles qu'il ne faut pas déplacer.
 2. Dans **Nouveau crédit**, choisissez le bon crédit. Ne sont proposés que les crédits **actifs et pas encore
-   expirés** du client du ticket et de ses sous-entités. Chacun porte trois repères : le client, l'année de début et
+   expirés** du client du ticket et de ses sous-entités visibles dans votre vue. Chacun porte trois repères : le client, l'année de début et
    la part déjà consommée.
 3. Cliquez sur **Réaffecter le crédit**. Le message « Crédit réaffecté. » confirme ; en fermant la fenêtre, le ticket
    se recharge.
@@ -39,11 +39,17 @@ lignes à déplacer, puis **Actions → Réaffecter le crédit**.
 
 ![La réaffectation de plusieurs lignes](../images/conso_masse.png)
 
-La fenêtre rappelle le client de la recherche (avec ses sous-entités) et propose ses crédits actifs et non expirés.
+La fenêtre rappelle le client de la recherche et propose ses crédits actifs et non expirés. Si vos entités actives
+comprennent des sous-entités de ce client, elle ajoute « (et ses sous-entités) » après son nom et propose aussi leurs
+crédits. En vue sans « Arborescence », les crédits des sous-entités ne sont pas proposés.
 Choisissez le nouveau crédit, puis **Appliquer**. GLPI affiche ensuite le résultat ligne par ligne.
 
 Les mêmes règles que dans le ticket s'appliquent : une ligne d'un ticket résolu ou clos n'est déplacée qu'avec le droit
 de modifier les entités, et une ligne **Autre ticket** (ticket sans crédit) est laissée telle quelle.
+
+Le client de la recherche doit faire partie de vos entités actives. Si vous avez changé d'entité depuis la recherche,
+la fenêtre affiche « Vous n'avez pas les droits requis pour réaliser cette action. » et rien n'est déplacé : relancez
+la recherche.
 
 > **Ce qui se passe en coulisses**
 > La consommation est rattachée au nouveau crédit dans le plugin Crédit : sa quantité sort du total consommé de
