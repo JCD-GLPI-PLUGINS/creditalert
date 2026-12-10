@@ -44,221 +44,19 @@ if (!$from_tab) {
     );
 }
 
-// --- Onglets internes (style GLPI natif) ---
-echo "<style>
-.nav.creditalert-tabs .nav-link { color: var(--tblr-secondary, #6c757d); padding-left: .75rem; padding-right: .75rem; }
-.nav.creditalert-tabs .nav-item + .nav-item { margin-left: 0; }
-.nav.creditalert-tabs .nav-link:hover, .nav.creditalert-tabs .nav-link:focus { color: var(--tblr-body-color); }
-.nav.creditalert-tabs .nav-link.active { color: var(--tblr-body-color); font-weight: 600; }
-</style>";
-echo "<ul class='nav nav-tabs nav-bordered creditalert-tabs mb-3' id='creditalert_config_tabs' role='tablist'>";
-echo "<li class='nav-item' role='presentation'>";
-echo "<a class='nav-link active' id='creditalert-tab-general-btn' href='#creditalert-tab-general' role='tab'"
-    . " onclick='return creditalertShowTab(event, \"creditalert-tab-general\")'>"
-    . "<i class='fa-solid fa-sliders me-1'></i>" . __('Configuration générale', 'creditalert') . "</a>";
-echo "</li>";
-echo "<li class='nav-item' role='presentation'>";
-echo "<a class='nav-link' id='creditalert-tab-entities-btn' href='#creditalert-tab-entities' role='tab'"
-    . " onclick='return creditalertShowTab(event, \"creditalert-tab-entities\")'>"
-    . "<i class='fa-solid fa-building me-1'></i>" . __('Seuils par entité', 'creditalert') . "</a>";
-echo "</li>";
-echo "</ul>";
-
-echo "<div class='tab-content' id='creditalert_config_tabs_content'>";
-
-// === Onglet 1 : configuration generale ===
-echo "<div class='tab-pane active' id='creditalert-tab-general' role='tabpanel' style='display:block;'>";
-
-// --- Form global ---
-echo "<form name='creditalert_config' method='post' action='" . $form_action . "' class='mb-3'>";
-echo Html::hidden('_glpi_csrf_token', ['value' => $csrf_token]);
-echo Html::hidden('id', ['value' => $configItem->fields['id'] ?? 1]);
-
-// Card General
-echo "<div class='card mb-3'>";
-echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Alertes générales', 'creditalert') . "</h3></div>";
-echo "<div class='card-body'>";
-echo "<div class='row g-3'>";
-
-echo "<div class='col-md-3'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Seuil global (%)', 'creditalert') . "</label>";
-echo Html::input('alert_threshold', [
-    'type'  => 'number',
-    'min'   => 0,
-    'max'   => 100,
-    'value' => $config['alert_threshold'],
-    'class' => 'form-control',
+\Glpi\Application\View\TemplateRenderer::getInstance()->display('@creditalert/config.html.twig', [
+    'action' => $form_action,
+    'id' => $configItem->fields['id'] ?? 1,
+    'config' => $config,
+    'csrf_token' => $csrf_token,
 ]);
-echo "</div>";
 
-echo "<div class='col-md-3'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Couleur avertissement', 'creditalert') . "</label>";
-echo Html::input('color_warning', ['value' => $config['color_warning'], 'type' => 'color', 'class' => 'form-control form-control-color']);
-echo "</div>";
-
-echo "<div class='col-md-3'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Couleur dépassement', 'creditalert') . "</label>";
-echo Html::input('color_over', ['value' => $config['color_over'], 'type' => 'color', 'class' => 'form-control form-control-color']);
-echo "</div>";
-
-echo "<div class='col-md-3'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Destinataires (adresses séparées par des virgules)', 'creditalert') . "</label>";
-echo "<textarea name='notification_emails' rows='2' class='form-control'>" . htmlspecialchars($config['notification_emails']) . "</textarea>";
-echo "</div>";
-
-echo "</div>"; // row
-echo "</div>"; // card-body
-echo "</div>"; // card
-
-// Card Mapping
-echo "<div class='card mb-3'>";
-echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Correspondance avec le plugin Crédit', 'creditalert') . "</h3></div>";
-echo "<div class='card-body'>";
-echo "<div class='row g-3'>";
-
-echo "<div class='col-md-6'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Nom de la table des crédits', 'creditalert') . "</label>";
-echo Html::input('credit_table', ['value' => $config['credit_table'], 'class' => 'form-control']);
-echo "</div>";
-
-echo "<div class='col-md-6'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Nom de la table de consommation', 'creditalert') . "</label>";
-echo Html::input('consumption_table', ['value' => $config['consumption_table'], 'class' => 'form-control']);
-echo "</div>";
-
-echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ quantité vendue', 'creditalert') . "</label>";
-echo Html::input('field_sold', ['value' => $config['field_sold'], 'class' => 'form-control']);
-echo "</div>";
-
-echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ quantité consommée', 'creditalert') . "</label>";
-echo Html::input('field_used', ['value' => $config['field_used'], 'class' => 'form-control']);
-echo "</div>";
-
-echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ entité', 'creditalert') . "</label>";
-echo Html::input('field_entity', ['value' => $config['field_entity'], 'class' => 'form-control']);
-echo "</div>";
-
-echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ libellé du crédit', 'creditalert') . "</label>";
-echo Html::input('field_client', ['value' => $config['field_client'], 'class' => 'form-control']);
-echo "</div>";
-
-echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ lien vers le crédit (table de consommation)', 'creditalert') . "</label>";
-echo Html::input('field_fk_usage', ['value' => $config['field_fk_usage'], 'class' => 'form-control']);
-echo "</div>";
-
-echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ date de fin', 'creditalert') . "</label>";
-echo Html::input('field_end_date', ['value' => $config['field_end_date'], 'class' => 'form-control']);
-echo "</div>";
-
-echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ actif (0/1)', 'creditalert') . "</label>";
-echo Html::input('field_is_active', ['value' => $config['field_is_active'], 'class' => 'form-control']);
-echo "</div>";
-
-echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Champ ticket (table de consommation)', 'creditalert') . "</label>";
-echo Html::input('field_ticket', ['value' => $config['field_ticket'], 'class' => 'form-control']);
-echo "</div>";
-
-echo "</div>"; // row
-echo "</div>"; // card-body
-echo "</div>"; // card
-
-// Card CSV exports
-echo "<div class='card mb-3'>";
-echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Nom des fichiers exportés', 'creditalert') . "</h3></div>";
-echo "<div class='card-body'>";
-echo "<div class='row g-3 align-items-end'>";
-
-echo "<div class='col-md-6'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Nom du fichier', 'creditalert') . "</label>";
-echo Html::input('export_filename_base', [
-    'value' => $config['export_filename_base'] ?? 'Export_Client_Glpi',
-    'class' => 'form-control',
-]);
-echo "</div>";
-
-echo "<div class='col-md-3'>";
-echo "<div class='form-check mt-4'>";
-echo "<input class='form-check-input' type='checkbox' name='export_filename_include_date' id='creditalert_export_filename_date' value='1'"
-    . (!empty($config['export_filename_include_date']) ? ' checked' : '') . ">";
-echo "<label class='form-check-label' for='creditalert_export_filename_date'>"
-    . __('Ajouter la date', 'creditalert') . "</label>";
-echo "</div>";
-echo "</div>";
-
-echo "<div class='col-md-3'>";
-echo "<div class='form-check mt-4'>";
-echo "<input class='form-check-input' type='checkbox' name='export_filename_include_entity' id='creditalert_export_filename_entity' value='1'"
-    . (!empty($config['export_filename_include_entity']) ? ' checked' : '') . ">";
-echo "<label class='form-check-label' for='creditalert_export_filename_entity'>"
-    . __('Ajouter l\'entité', 'creditalert') . "</label>";
-echo "</div>";
-echo "</div>";
-
-echo "</div>"; // row
-echo "</div>"; // card-body
-echo "</div>"; // card
-
-// Save button
-echo "<div class='card mb-3'>";
-echo "<div class='card-body text-center'>";
-echo Html::submit(_sx('button', 'Save'), ['name' => 'update', 'class' => 'btn btn-primary']);
-echo "</div>";
-echo "</div>";
-
-Html::closeForm();
-
-echo "</div>"; // fin onglet general
-
-// === Onglet 2 : seuils par entite ===
-echo "<div class='tab-pane' id='creditalert-tab-entities' role='tabpanel' style='display:none;'>";
-
-// --- Seuils par entite (gestion AJAX, sans rechargement) ---
 $entityAjaxUrl = dirname((string) $configItem->getFormURL()) . '/ajax/entityconfig.php';
-
-echo "<div class='card mb-3'>";
-echo "<div class='card-header'><h3 class='card-title mb-0'>" . __('Seuils par entité', 'creditalert') . "</h3></div>";
-echo "<div class='card-body'>";
-
-echo "<div id='creditalert_entity_msg'></div>";
-
-echo "<div class='row g-3 align-items-end mb-3'>";
-echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . Entity::getTypeName(1) . "</label>";
-Dropdown::show('Entity', [
-    'name'        => 'entities_id',
-    'entity'      => $_SESSION['glpiactive_entity'] ?? 0,
-    'entity_sons' => true,
-    'width'       => '100%',
+\Glpi\Application\View\TemplateRenderer::getInstance()->display('@creditalert/config_entities.html.twig', [
+    'active_entity' => $_SESSION['glpiactive_entity'] ?? 0,
+    'entity_label' => Entity::getTypeName(1),
+    'entity_table' => PluginCreditalertConfig::renderEntityThresholdsTable(),
 ]);
-echo "</div>";
-
-echo "<div class='col-md-2'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Seuil (%)', 'creditalert') . "</label>";
-echo "<input type='number' min='0' max='100' id='creditalert_threshold_entity' class='form-control' placeholder='" . htmlescape(__('Hérité si vide', 'creditalert')) . "'>";
-echo "</div>";
-
-echo "<div class='col-md-4'>";
-echo "<label class='fw-semibold mb-1 d-block'>" . __('Destinataires (séparés par des virgules)', 'creditalert') . "</label>";
-echo "<input type='text' id='creditalert_emails_entity' class='form-control' placeholder='" . htmlescape(__('Destinataires (séparés par des virgules)', 'creditalert')) . "'>";
-echo "</div>";
-
-echo "<div class='col-md-2 text-end'>";
-echo "<button type='button' id='creditalert_entity_add_btn' class='btn btn-primary'><i class='ti ti-plus'></i> " . __('Ajouter', 'creditalert') . "</button>";
-echo "</div>";
-echo "</div>"; // row
-
-echo "<div id='creditalert_entity_table'>" . PluginCreditalertConfig::renderEntityThresholdsTable() . "</div>";
-
-echo "</div>"; // card-body
-echo "</div>"; // card
 
 // Modal d'edition d'un seuil par entite
 echo "<div class='modal fade' id='creditalert_edit_modal' tabindex='-1' aria-hidden='true'>";
@@ -271,11 +69,11 @@ echo "<div class='modal-body'>";
 echo "<input type='hidden' id='creditalert_edit_eid'>";
 echo "<div class='mb-3'><span class='text-muted'>" . Entity::getTypeName(1) . " :</span> <strong id='creditalert_edit_name'></strong></div>";
 echo "<div class='mb-3'>";
-echo "<label class='fw-semibold mb-1 d-block' for='creditalert_edit_threshold'>" . __('Seuil (%)', 'creditalert') . "</label>";
+echo "<label class='form-label' for='creditalert_edit_threshold'>" . __('Seuil (%)', 'creditalert') . "</label>";
 echo "<input type='number' min='0' max='100' id='creditalert_edit_threshold' class='form-control' placeholder='" . htmlescape(__('Hérité si vide', 'creditalert')) . "'>";
 echo "</div>";
 echo "<div class='mb-3'>";
-echo "<label class='fw-semibold mb-1 d-block' for='creditalert_edit_emails'>" . __('Destinataires (séparés par des virgules)', 'creditalert') . "</label>";
+echo "<label class='form-label' for='creditalert_edit_emails'>" . __('Destinataires (séparés par des virgules)', 'creditalert') . "</label>";
 echo "<input type='text' id='creditalert_edit_emails' class='form-control'>";
 echo "</div>";
 echo "</div>";
@@ -284,45 +82,6 @@ echo "<button type='button' class='btn btn-secondary' data-bs-dismiss='modal'>" 
 echo "<button type='button' class='btn btn-primary' id='creditalert_edit_save'>" . _sx('button', 'Save') . "</button>";
 echo "</div>";
 echo "</div></div></div>";
-
-echo "</div>"; // fin onglet entites
-
-echo "</div>"; // fin tab-content
-
-// Sous-onglets internes : visibilite geree directement en CSS inline (general
-// visible, entites cache) pour ne JAMAIS dependre du timing d'execution du JS.
-// GLPI met en cache le contenu de l'onglet (cf. Ajax::createTabs) : ce script ne
-// se relance pas quand on revient sur l'onglet. On definit donc une fonction
-// globale pour le clic + un ecouteur qui remet "Configuration generale" a chaque
-// retour sur l'onglet GLPI.
-$tabJs = <<<JS
-(function() {
-    var PANES = ['creditalert-tab-general', 'creditalert-tab-entities'];
-
-    window.creditalertShowTab = function(e, target) {
-        if (e && e.preventDefault) { e.preventDefault(); }
-        PANES.forEach(function(id) {
-            var pane = document.getElementById(id);
-            if (pane) { pane.style.display = (id === target) ? 'block' : 'none'; }
-            var btn = document.getElementById(id + '-btn');
-            if (btn) { btn.classList.toggle('active', id === target); }
-        });
-        return false;
-    };
-
-    // GLPI ne recharge pas l'onglet (contenu mis en cache) : a chaque fois qu'un
-    // onglet GLPI est re-affiche, on remet l'onglet "Configuration generale".
-    if (!window.creditalertTabResetBound) {
-        window.creditalertTabResetBound = true;
-        document.addEventListener('shown.bs.tab', function() {
-            if (document.getElementById('creditalert-tab-general')) {
-                window.creditalertShowTab(null, 'creditalert-tab-general');
-            }
-        });
-    }
-})();
-JS;
-echo Html::scriptBlock($tabJs);
 
 // Gestion AJAX des seuils par entité (ajout rapide / suppression / édition).
 $entityAjaxUrlJs = json_encode($entityAjaxUrl);

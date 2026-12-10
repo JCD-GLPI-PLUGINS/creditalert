@@ -12,13 +12,13 @@ crédits. Il faut le droit **Gérer la configuration**.
 Sur GLPI 12, Configuration → Générale (où mène aussi le lien de Configuration → Plugins) est une *Zone sensible* :
 GLPI vous demande d'abord de confirmer votre identité (votre mot de passe, par exemple).
 
-La page a deux onglets : **Configuration générale** et **Seuils par entité**.
+La page présente trois cartes pour les paramètres généraux, suivies de la carte **Seuils par entité**.
 
 ## Configuration générale
 
-![L'onglet Configuration générale](../images/admin_config_generale.png)
+![Les cartes de configuration générale](../images/admin_config_generale.png)
 
-Un seul bouton **Sauvegarder** en bas enregistre les trois cadres.
+Le bouton **Sauvegarder**, en bas à droite des paramètres généraux, enregistre les trois cartes. Les seuils par entité ont leurs propres boutons.
 
 ### Alertes générales
 
@@ -69,7 +69,7 @@ L'extension (*.xlsx* ou *.csv*) suit le format choisi par l'utilisateur.
 
 ## Seuils par entité
 
-![L'onglet Seuils par entité](../images/admin_config_entites.png)
+![La carte Seuils par entité](../images/admin_config_entites.png)
 
 Pour donner à un client un **seuil** ou des **destinataires** différents : choisissez l'entité, le seuil (vide :
 celui de la configuration générale), les adresses (vide : les destinataires généraux), puis **Ajouter**. La ligne

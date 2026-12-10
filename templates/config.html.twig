@@ -1,0 +1,71 @@
+{% import 'components/form/fields_macros.html.twig' as fields %}
+
+<div class="container-fluid">
+   <form name="creditalert_config" method="post" action="{{ action }}">
+      {% if csrf_token is defined %}{{ fields.hiddenField('_glpi_csrf_token', csrf_token) }}{% endif %}
+      {{ fields.hiddenField('id', id) }}
+
+      <div class="card mb-3">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-bell me-2" aria-hidden="true"></i>{{ __('Alertes générales', 'creditalert') }}</h3>
+         </div>
+         <div class="card-body">
+            <div class="row">
+               {{ fields.numberField('alert_threshold', config.alert_threshold, __('Seuil global (%)', 'creditalert'), {min: 0, max: 100}) }}
+               {{ fields.colorField('color_warning', config.color_warning, __('Couleur avertissement', 'creditalert')) }}
+               {{ fields.colorField('color_over', config.color_over, __('Couleur dépassement', 'creditalert')) }}
+               {{ fields.textareaField('notification_emails', config.notification_emails, __('Destinataires', 'creditalert'), {
+                  rows: 2, helper: __('Séparez les adresses par des virgules.', 'creditalert'),
+               }) }}
+            </div>
+         </div>
+      </div>
+
+      <div class="card mb-3">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-link me-2" aria-hidden="true"></i>{{ __('Correspondance avec le plugin Crédit', 'creditalert') }}</h3>
+         </div>
+         <div class="card-body">
+            <div class="row">
+               {% for name, label in {
+                  credit_table: __('Nom de la table des crédits', 'creditalert'),
+                  consumption_table: __('Nom de la table de consommation', 'creditalert'),
+                  field_sold: __('Champ quantité vendue', 'creditalert'),
+                  field_used: __('Champ quantité consommée', 'creditalert'),
+                  field_entity: __('Champ entité', 'creditalert'),
+                  field_client: __('Champ libellé du crédit', 'creditalert'),
+                  field_fk_usage: __('Champ lien vers le crédit (table de consommation)', 'creditalert'),
+                  field_end_date: __('Champ date de fin', 'creditalert'),
+                  field_is_active: __('Champ actif (0/1)', 'creditalert'),
+                  field_ticket: __('Champ ticket (table de consommation)', 'creditalert'),
+               } %}
+                  {{ fields.textField(name, config[name], label) }}
+               {% endfor %}
+            </div>
+         </div>
+      </div>
+
+      <div class="card mb-3">
+         <div class="card-header">
+            <h3 class="card-title"><i class="ti ti-file-export me-2" aria-hidden="true"></i>{{ __('Nom des fichiers exportés', 'creditalert') }}</h3>
+         </div>
+         <div class="card-body">
+            <div class="row">
+               {{ fields.textField('export_filename_base', config.export_filename_base ?? 'Export_Client_Glpi', __('Nom du fichier', 'creditalert')) }}
+               {{ fields.checkboxField('export_filename_include_date', config.export_filename_include_date ? 1 : 0, __('Ajouter la date', 'creditalert'), {
+                  id: 'creditalert_export_filename_date',
+               }) }}
+               {{ fields.checkboxField('export_filename_include_entity', config.export_filename_include_entity ? 1 : 0, __("Ajouter l’entité", 'creditalert'), {
+                  id: 'creditalert_export_filename_entity',
+               }) }}
+            </div>
+         </div>
+      </div>
+
+      <div class="d-flex flex-row-reverse gap-2 mb-3">
+         <button type="submit" name="update" value="1" class="btn btn-primary">
+            <i class="ti ti-device-floppy" aria-hidden="true"></i><span>{{ _x('button', 'Save') }}</span>
+         </button>
+      </div>
+   </form>
+</div>
