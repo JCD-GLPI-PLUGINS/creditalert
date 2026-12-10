@@ -1,5 +1,11 @@
 # Journal des changements
 
+## 1.2.5 — 2026-12-10
+
+Les paramètres généraux, la correspondance avec Crédit, les options d’export et les seuils par entité sont réunis sur une page, dans des cartes distinctes.
+
+Copier le dossier de la version prévue pour votre GLPI, puis choisir « Mettre à jour » et « Activer » dans **Configuration → Plugins**.
+
 ## 1.2.4 — 2026-12-07
 
 **Correctifs de sécurité.** Quatre écrans ne contrôlaient pas l'entité de ce qu'ils montraient ou modifiaient. En
