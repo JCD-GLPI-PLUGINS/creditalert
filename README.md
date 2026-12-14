@@ -1,8 +1,8 @@
 # Gestion des crédits
 
-[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](docs/index.md) ![GLPI](https://img.shields.io/badge/GLPI-10%20%7C%2011%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v3%2B-6e7781)
+[![Documentation](https://img.shields.io/badge/documentation-en%20ligne-1f6feb?style=for-the-badge)](https://jcd-glpi-plugins.github.io/creditalert/) ![GLPI](https://img.shields.io/badge/GLPI-10%20%7C%2011%20%7C%2012-0e8a16) ![Licence](https://img.shields.io/badge/licence-GPL%20v3%2B-6e7781)
 
-> 📖 **Documentation complète : [lire la documentation](docs/index.md)**
+> 📖 **Documentation complète : [lire la documentation](https://jcd-glpi-plugins.github.io/creditalert/)**
 >
 > Guide utilisateur pas à pas, guide administrateur et documentation développeur, avec des captures.
 
@@ -42,13 +42,13 @@ La version pour GLPI 10 est figée : elle ne reçoit plus de correctifs. Seules 
 2. Décompressez-la dans le dossier `plugins` de GLPI : le dossier doit s'appeler `creditalert`.
 3. Dans GLPI, ouvrez **Configuration > Plugins**, cliquez sur **Installer**, puis sur **Activer**.
 
-Pour une mise à jour, les droits et les réglages, suivez le [guide administrateur](docs/administrateur/index.md).
+Pour une mise à jour, les droits et les réglages, suivez le [guide administrateur](https://jcd-glpi-plugins.github.io/creditalert/administrateur/).
 
 ## Documentation
 
-- [Guide utilisateur](docs/utilisateur/index.md) : suivre les crédits, retrouver les consommations, préparer le relevé d'un client
-- [Guide administrateur](docs/administrateur/index.md) : installation, droits, réglages, tâche automatique et mails d'alerte, dépannage
-- [Documentation développeur](docs/developpeur/index.md) : architecture, données, flux, tests, différences entre GLPI 11 et GLPI 12
+- [Guide utilisateur](https://jcd-glpi-plugins.github.io/creditalert/utilisateur/) : suivre les crédits, retrouver les consommations, préparer le relevé d'un client
+- [Guide administrateur](https://jcd-glpi-plugins.github.io/creditalert/administrateur/) : installation, droits, réglages, tâche automatique et mails d'alerte, dépannage
+- [Documentation développeur](https://jcd-glpi-plugins.github.io/creditalert/developpeur/) : architecture, données, flux, tests, différences entre GLPI 11 et GLPI 12
 - [Journal des modifications](CHANGELOG.md)
 
 ## Licence
