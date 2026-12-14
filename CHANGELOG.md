@@ -122,7 +122,7 @@ Copier les fichiers suffit : aucune modification de base. Sur une installation q
 - Code retiré : la liste d'entités de la réaffectation en masse (`front/ajax/credits.php`) et la classe
   `PluginCreditalertCreditProvider`, que rien n'appelait.
 - **Documentation** (guides utilisateur, administrateur et développeur) :
-  https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_11/docs/index.md
+  https://jcd-glpi-plugins.github.io/creditalert/
 - CI : test des règles ci-dessus sur un vrai GLPI (`.github/ci/test_regles.php`).
 
 - **Nouveau nom : « Gestion des crédits »** dans la liste des plugins, le menu Outils, le titre de la page et l'onglet
