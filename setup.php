@@ -55,7 +55,7 @@ function plugin_version_creditalert()
         'version'      => PLUGIN_CREDITALERT_VERSION,
         'author'       => 'REINERT Joris',
         'license'      => 'GPLv3+',
-        'homepage'     => 'https://jcd-forgejo.francecentral.cloudapp.azure.com/GLPI_PLUGIN_JORIS/creditalert/src/branch/GLPI_12/docs/index.md',
+        'homepage'     => 'https://jcd-glpi-plugins.github.io/creditalert/',
         'requirements' => [
             'glpi' => [
                 'min' => PLUGIN_CREDITALERT_MIN_GLPI,
