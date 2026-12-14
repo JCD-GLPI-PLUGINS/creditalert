@@ -1,5 +1,5 @@
 # Vérification prévue à chaque envoi, là où un exécuteur compatible est branché
-# (les Actions du Forgejo sont désactivées) — même principe que les autres plugins
+# — même principe que les autres plugins
 # (RP, Gestion, Espace client…).
 #
 # Pourquoi : repérer avant toute mise en service une erreur de syntaxe PHP, une classe

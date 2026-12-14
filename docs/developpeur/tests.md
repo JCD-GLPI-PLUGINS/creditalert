@@ -8,8 +8,7 @@ nav_order: 3
 
 Le workflow `.github/workflows/ci.yml` est prévu pour tourner à chaque poussée sur la branche (`GLPI_11` ou
 `GLPI_12`), sur les demandes de fusion, et à la demande (*workflow_dispatch*, pour une branche temporaire).
-Les Actions du Forgejo sont désactivées : la CI ne tourne que là où un exécuteur compatible GitHub Actions est
-branché. Lancez au moins la syntaxe et le test des règles avant chaque version.
+Quand Actions est coupé dans le dépôt, la CI ne tourne pas. Lancez au moins la syntaxe et le test des règles avant chaque version.
 
 | Tâche | Ce qu'elle vérifie |
 |---|---|
@@ -53,7 +52,7 @@ sont en fins de ligne Unix (`git ls-files --eol`).
 
 - Numéro dans `setup.php` (`PLUGIN_CREDITALERT_VERSION`) et `plugin.xml`, bornes `PLUGIN_CREDITALERT_MIN_GLPI` /
   `MAX_GLPI`.
-- Chaque version a sa section dans `CHANGELOG.md` ; la version publiée sur le Forgejo en reprend le contenu.
+- Chaque version a sa section dans `CHANGELOG.md` ; la version publiée sur GitHub en reprend le contenu.
 - Tags : `creditalert-<version>_glpi11` et `creditalert-<version>_glpi12` (le motif sert au test de mise à jour).
 - Une correction publiée prend toujours un nouveau numéro de version, avec son étiquette et sa version publiée, que
   la base change ou non. **Changement de base** (table, colonne) : en plus, la migration dans `sql/install.php`.
