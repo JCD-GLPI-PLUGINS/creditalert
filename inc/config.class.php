@@ -5,6 +5,9 @@ class PluginCreditalertConfig extends CommonDBTM
     public static $rightname = PluginCreditalertProfile::RIGHTNAME;
     private static $_instance = null;
 
+    /** Commentaire du modèle de mail créé par le plugin : c'est lui qui le désigne. */
+    public const MAIL_TEMPLATE_COMMENT = 'Created by the plugin creditalert';
+
     public static function getTypeName($nb = 0)
     {
         // Texte simple : GLPI l'échappe dans ses messages (« Élément modifié : … ») ; l'icône est dans l'onglet.
@@ -22,6 +25,7 @@ class PluginCreditalertConfig extends CommonDBTM
             'id'                 => 1,
             'alert_threshold'    => 80,
             'notification_emails'=> '',
+            'notificationtemplates_id' => 0,
             'credit_table'       => 'glpi_plugin_credit_entities',
             'consumption_table'  => 'glpi_plugin_credit_tickets',
             'field_sold'         => 'quantity',
@@ -218,6 +222,7 @@ class PluginCreditalertConfig extends CommonDBTM
         $input['id'] = $config['id'];
 
         $input['notification_emails'] = self::sanitizeEmails($input['notification_emails'] ?? '');
+        $input['notificationtemplates_id'] = max(0, (int) ($input['notificationtemplates_id'] ?? ($config['notificationtemplates_id'] ?? 0)));
         $input['color_warning'] = self::sanitizeColor($input['color_warning'] ?? '#f7c77d');
         $input['color_over'] = self::sanitizeColor($input['color_over'] ?? '#f2958a');
         $input['credit_table'] = self::sanitizeIdentifier($input['credit_table'] ?? $config['credit_table'], $config['credit_table']);
@@ -249,6 +254,72 @@ class PluginCreditalertConfig extends CommonDBTM
             self::refreshViews();
         }
         return $added;
+    }
+
+    /** @return int[] numéros des modèles de mails créés par le plugin, le plus ancien d'abord */
+    public static function mailTemplateIds(): array
+    {
+        /** @var DBmysql $DB */
+        global $DB;
+
+        $ids = [];
+        foreach ($DB->request([
+            'SELECT' => 'id',
+            'FROM'   => 'glpi_notificationtemplates',
+            'WHERE'  => ['comment' => self::MAIL_TEMPLATE_COMMENT],
+            'ORDER'  => 'id ASC',
+        ]) as $row) {
+            $ids[] = (int) $row['id'];
+        }
+        return $ids;
+    }
+
+    /** Balises du mail d'alerte, avec leur sens (page de réglages). */
+    public static function mailTags(): array
+    {
+        return [
+            '##credit.client##'     => __('Client (nom court de l’entité)', 'creditalert'),
+            '##credit.entity##'     => __('Client (nom complet de l’entité)', 'creditalert'),
+            '##credit.name##'       => __('Nom du crédit', 'creditalert'),
+            '##credit.used##'       => __('Quantité consommée', 'creditalert'),
+            '##credit.sold##'       => __('Quantité vendue', 'creditalert'),
+            '##credit.percentage##' => __('Part consommée, en %', 'creditalert'),
+            '##credit.threshold##'  => __('Seuil d’alerte, en %', 'creditalert'),
+            '##credit.status##'     => __('Avertissement ou Surconsommation', 'creditalert'),
+            '##credit.enddate##'    => __('Date de fin (vide : la ligne est retirée)', 'creditalert'),
+        ];
+    }
+
+    /**
+     * Modèles de mails du plugin (description : voir PluginCreditalertMailtemplate). Le modèle suivi est celui des
+     * réglages s'il vient du plugin, sinon le premier créé.
+     */
+    public static function mailDefs(): array
+    {
+        $ids    = self::mailTemplateIds();
+        $chosen = (int) (self::getConfig()['notificationtemplates_id'] ?? 0);
+        $rows   = [
+            ['Client', '##credit.entity##'],
+            ['Crédit', '##credit.name##'],
+            ['Consommé', '##credit.used## sur ##credit.sold## (##credit.percentage## %)'],
+            ['Seuil d\'alerte', '##credit.threshold## %'],
+            ['Statut', '##credit.status##'],
+            ['Date de fin', '##credit.enddate##'],
+        ];
+
+        return [
+            'alert' => [
+                'id'       => in_array($chosen, $ids, true) ? $chosen : ($ids[0] ?? 0),
+                'label'    => 'Alerte de crédit',
+                // « [CreditAlert] » reste au début : des règles de messagerie s'appuient dessus.
+                'subject'  => '[CreditAlert] [##credit.client##] ##credit.status## - ##credit.name##',
+                'html'     => PluginCreditalertMailtemplate::frame('Crédit : seuil atteint', PluginCreditalertMailtemplate::rows($rows)),
+                'text'     => implode("\n", array_map(static fn(array $row): string => $row[0] . ' : ' . $row[1], $rows))
+                    . "\n\n--\nMessage envoyé automatiquement par GLPI.",
+                // Texte en dur jusqu'à la 1.2.5 : aucun modèle livré avant.
+                'previous' => [],
+            ],
+        ];
     }
 
     private static function viewExists(string $name): bool

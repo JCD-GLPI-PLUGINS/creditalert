@@ -28,6 +28,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 }
 
+// Carte « Modèles de mails », en bas de la page : son propre formulaire.
+if (PluginCreditalertMailtemplate::handlePost(PluginCreditalertConfig::mailDefs())) {
+    Html::back();
+}
+
 if (isset($_POST['update'])) {
     PluginCreditalertConfig::updateConfig($_POST);
     Html::back();
@@ -49,6 +54,7 @@ if (!$from_tab) {
     'id' => $configItem->fields['id'] ?? 1,
     'config' => $config,
     'csrf_token' => $csrf_token,
+    'mail_tags' => PluginCreditalertConfig::mailTags(),
 ]);
 
 $entityAjaxUrl = dirname((string) $configItem->getFormURL()) . '/ajax/entityconfig.php';
@@ -57,6 +63,7 @@ $entityAjaxUrl = dirname((string) $configItem->getFormURL()) . '/ajax/entityconf
     'entity_label' => Entity::getTypeName(1),
     'entity_table' => PluginCreditalertConfig::renderEntityThresholdsTable(),
 ]);
+echo "<div class='container-fluid'>" . PluginCreditalertMailtemplate::card(PluginCreditalertConfig::mailDefs(), $form_action) . '</div>';
 
 // Modal d'edition d'un seuil par entite
 echo "<div class='modal fade' id='creditalert_edit_modal' tabindex='-1' aria-hidden='true'>";

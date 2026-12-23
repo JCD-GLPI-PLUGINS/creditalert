@@ -22,6 +22,7 @@ nav_order: 1
 | `inc/alerttask.class.php` | Traitement de la tâche automatique : crédits à signaler, empreinte, envoi. |
 | `src/AlertTask.php` | `GlpiPlugin\Creditalert\AlertTask` : point d'entrée de la tâche, sous l'espace de noms du plugin. |
 | `inc/mailqueue.class.php` | Envoi par la file d'attente des notifications de GLPI, avec repli direct. |
+| `inc/mailtemplate.class.php` | Présentation du mail, suivi du modèle, carte « Modèles de mails », images en envoi direct. |
 | `inc/savedsearch.class.php` | Boutons, panneau et recherche par défaut des recherches sauvegardées sur les formulaires du plugin. |
 | `front/creditlist.php` | La page à trois onglets. |
 | `front/config.form.php` | La configuration (aussi affichée comme onglet de Configuration → Générale). |
@@ -41,7 +42,7 @@ nav_order: 1
 | `PluginCreditalertConsumption` | `CommonDBTM` (vue) | `RIGHT_READ` ; `RIGHT_REASSIGN` pour la réaffectation |
 | `PluginCreditalertCreditSummary`, `PluginCreditalertCreditItem` | `CommonDBTM` (vue) | `RIGHT_READ` |
 | `PluginCreditalertAlertTask` | `CommonDBTM` | — (tâche) |
-| `PluginCreditalertMailqueue`, `PluginCreditalertSavedsearch` | — | — |
+| `PluginCreditalertMailqueue`, `PluginCreditalertMailtemplate`, `PluginCreditalertSavedsearch` | — | — (carte des modèles : `RIGHT_CONFIG`, par la page) |
 
 Les trois classes « vue » ont `$no_auto_fields = true` et pointent sur une vue SQL : elles ne s'écrivent pas
 (`prepareInputForAdd/Update/Delete` renvoient `false` pour la synthèse).
@@ -137,6 +138,21 @@ d'envoi est décalée de 5 minutes (la tâche `queuednotification` ne la reprend
 direct (`GLPIMailer`). Les mails texte sans pièce jointe gardent « aucun document » pour éviter la lecture du réglage
 `attach_documents_to_notifications_for_anonymous` (absent de certaines bases). Copie propre au plugin : chaque plugin
 qui en a besoin a la sienne.
+
+### Modèle du mail
+
+`PluginCreditalertConfig::mailDefs()` décrit le modèle : numéro, objet, HTML, texte, et empreintes des textes livrés
+avant (`previous`, vide : le premier modèle date de la 1.2.6). `PluginCreditalertAlertTask::buildMail()` prend le modèle
+des réglages (`notificationtemplates_id`), sinon le texte de `mailDefs()`, et remplace les balises (valeurs échappées en
+HTML). Le modèle en base est reconnu par son commentaire, `Created by the plugin creditalert`. Son type est `CronTask` :
+GLPI n'a pas de modèle pour une entité.
+
+À « Mettre à jour », `installMailTemplate()` compare l'empreinte du modèle en base (`fingerprint()` : objet et HTML, sans
+les espaces). Si c'est celle d'un ancien texte, le texte actuel le remplace sur place ; sinon le modèle a été modifié et
+n'est pas touché.
+
+**Changer le texte livré** : ajoutez d'abord l'empreinte du texte actuel à `previous`, sinon les modèles installés
+seront pris pour des modèles modifiés.
 
 ### Réaffectation
 

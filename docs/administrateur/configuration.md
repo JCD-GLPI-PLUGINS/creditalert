@@ -12,7 +12,7 @@ crédits. Il faut le droit **Gérer la configuration**.
 Sur GLPI 12, Configuration → Générale (où mène aussi le lien de Configuration → Plugins) est une *Zone sensible* :
 GLPI vous demande d'abord de confirmer votre identité (votre mot de passe, par exemple).
 
-La page présente trois cartes pour les paramètres généraux, suivies de la carte **Seuils par entité**.
+La page présente trois cartes pour les paramètres généraux, suivies de la carte **Seuils par entité** et, en bas, de la carte **Modèles de mails**.
 
 ## Configuration générale
 
@@ -28,6 +28,7 @@ Le bouton **Sauvegarder**, en bas à droite des paramètres généraux, enregist
 | **Couleur avertissement** | Couleur du statut *Avertissement* dans la Synthèse. |
 | **Couleur dépassement** | Couleur des statuts *Surconsommation* et *Expiré* dans la Synthèse. |
 | **Destinataires** | Adresses qui reçoivent les mails d'alerte, séparées par des virgules (les doublons sont retirés). Vide : aucun mail, sauf pour les clients qui ont leurs propres destinataires. |
+| **Modèle du mail** | Le modèle GLPI de l'alerte (par défaut : *Alerte de crédit*). Voir [Le mail d'alerte](#le-mail-dalerte). |
 
 Les couleurs de l'onglet **Alertes de crédit** (rouge, orange, violet, vert) sont fixes : elles ne dépendent pas de ces
 réglages.
@@ -89,3 +90,37 @@ généraux.
 > par entité défini. » quand aucun client n'en a). Toute ligne affichée se modifie. Pour régler un autre client,
 > changez d'entité active. Un envoi pour une entité hors de votre vue est refusé : « Vous n'avez pas les droits
 > requis pour réaliser cette action. »
+
+## Le mail d'alerte
+
+Le modèle se modifie dans **Configuration → Notifications → Modèles de notifications → Alerte de crédit**. Balises
+reconnues (la liste est aussi dans la page, bouton **Balises du mail**) :
+
+| Balise | Valeur |
+|---|---|
+| `##credit.client##` | Client : nom court de l'entité |
+| `##credit.entity##` | Client : nom complet de l'entité |
+| `##credit.name##` | Nom du crédit |
+| `##credit.used##`, `##credit.sold##` | Quantités consommée et vendue |
+| `##credit.percentage##`, `##credit.threshold##` | Part consommée et seuil d'alerte, sans le signe % |
+| `##credit.status##` | *Avertissement* ou *Surconsommation* |
+| `##credit.enddate##` | Date de fin ; si le crédit n'en a pas, la ligne du tableau est retirée |
+
+Gardez `[CreditAlert]` au début de l'objet si des règles de messagerie s'appuient dessus. Sans modèle choisi, ou s'il
+est vide, le mail part avec le texte du plugin.
+
+### Ajouter un logo ou un texte
+
+Le modèle livré est neutre : ni logo, ni nom de société. Pour y mettre les vôtres :
+
+1. **Configuration → Notifications → Modèles de notifications → Alerte de crédit**, puis ouvrez sa traduction.
+2. Cliquez dans la case vide à gauche du titre, insérez l'image et réglez sa taille.
+3. Ajoutez votre texte où vous voulez, puis enregistrez.
+
+### La carte « Modèles de mails »
+
+En bas de la page de réglages, elle donne l'état du modèle :
+
+- **À jour** : c'est le texte du plugin. Une mise à jour du plugin le remplace s'il change.
+- **Modifié, texte conservé** : vous l'avez changé, aucune mise à jour n'y touche. **Reprendre le nouveau modèle**
+  remet le texte du plugin ; votre texte et votre logo sont alors perdus.

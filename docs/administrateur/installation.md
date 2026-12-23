@@ -38,12 +38,14 @@ L'installation :
 - donne les trois droits du plugin aux profils qui peuvent modifier la configuration de GLPI (Super-Admin, en
   général) ;
 - crée la tâche automatique **creditalert** (toutes les heures, mode CLI) ;
+- crée le modèle de mail **Alerte de crédit**, modifiable ;
 - pose les colonnes par défaut de la Synthèse des crédits.
 
 ## Mettre à jour
 
 Remplacer le dossier `plugins/creditalert/` par la nouvelle version, puis **Configuration → Plugins → Mettre à jour**,
 et **Activer** si GLPI l'a désactivé. Les réglages, seuils par client et recherches sauvegardées sont conservés.
+Le modèle du mail est gardé s'il a été modifié ; sinon il prend le texte de la nouvelle version.
 
 La mise à jour reprend aussi ce que les anciennes versions avaient laissé : favoris maison changés en recherches
 sauvegardées de GLPI, tâche automatique renommée (avec ses réglages), anciennes tables et colonnes retirées.
@@ -63,5 +65,6 @@ sudo -u www-data php bin/console plugin:activate creditalert
 ## Désinstaller
 
 **Configuration → Plugins → Désinstaller** supprime les données du plugin : réglages, seuils par client, suivi des
-alertes, vues, droits, tâche automatique, recherches sauvegardées et choix de colonnes de ses listes. Les crédits et les
+alertes, vues, droits, tâche automatique, modèle de mail (vos modifications comprises), recherches sauvegardées et choix
+de colonnes de ses listes. Les crédits et les
 consommations du plugin Crédit ne sont **pas** touchés.

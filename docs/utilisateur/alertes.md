@@ -57,18 +57,17 @@ Toutes les heures, GLPI regarde les crédits **actifs** en **Avertissement** (le
 **Surconsommation**. Pour chacun, un mail part aux destinataires réglés par l'administrateur : ceux du client s'il en a,
 sinon les destinataires généraux.
 
-Voici à quoi il ressemble :
+Voici ce qu'il contient (l'administrateur peut en changer le texte) :
 
 ```
 Objet : [CreditAlert] [MAIRIEEXEMPLE] Avertissement - PREVENTIVE 2026
 
-Crédit : PREVENTIVE 2026
-Entite : Entité racine > MAIRIEEXEMPLE
-Quantite vendue : 12
-Quantite consommee : 10
-Consommation : 83.33% (seuil 80%)
-Statut : Avertissement
-Date de fin : 2026-12-31 23:59:59
+Client           Entité racine > MAIRIEEXEMPLE
+Crédit           PREVENTIVE 2026
+Consommé         10 sur 12 (83,33 %)
+Seuil d'alerte   80 %
+Statut           Avertissement
+Date de fin      31/12/2026
 ```
 
 **Quand un nouveau mail part-il ?** Le mail ne repart pas à chaque heure : il repart seulement si quelque chose a

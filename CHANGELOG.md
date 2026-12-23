@@ -1,5 +1,16 @@
 # Journal des changements
 
+## 1.2.6 — 2026-12-23
+
+- **Mail d'alerte** : il était en texte brut, il a maintenant une présentation sobre et neutre (ni logo, ni nom de société), avec les mêmes informations. L'objet ne change pas : il commence toujours par `[CreditAlert]`.
+- **Modèle modifiable** : « Alerte de crédit », dans Configuration → Notifications → Modèles de notifications. Il se choisit dans les réglages du plugin (« Modèle du mail »), avec la liste de ses balises.
+- **Carte « Modèles de mails »** en bas des réglages : elle dit si le modèle est à jour ou modifié, avec un bouton pour reprendre celui du plugin.
+- La date de fin s'écrit jour/mois/année. Sans date de fin, sa ligne n'apparaît pas.
+
+Base : une colonne ajoutée aux réglages. La mise à jour ne renvoie aucune alerte.
+
+Copier le dossier de la version prévue pour votre GLPI, puis choisir « Mettre à jour » et « Activer » dans **Configuration → Plugins**.
+
 ## 1.2.5 — 2026-12-10
 
 Les paramètres généraux, la correspondance avec Crédit, les options d’export et les seuils par entité sont réunis sur une page, dans des cartes distinctes.
