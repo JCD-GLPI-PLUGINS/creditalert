@@ -191,25 +191,19 @@ class PluginCreditalertAlertTask extends CommonDBTM
         $entityLabel = html_entity_decode(Dropdown::getDropdownName('glpi_entities', $credit['entities_id']), ENT_QUOTES | ENT_HTML5, 'UTF-8');
         $entityParts = explode(' > ', $entityLabel);
         $entityShort = trim(end($entityParts));
-        $subject = sprintf(
-            '[CreditAlert] [%s] %s - %s',
-            $entityShort,
-            $statusLabel,
-            $credit['client_label']
-        );
+        $endDate = !empty($credit['end_date']) ? strtotime((string) $credit['end_date']) : false;
 
-        $bodyLines = [
-            sprintf(__('Crédit : %s', 'creditalert'), $credit['client_label']),
-            sprintf(__('Entite : %s', 'creditalert'), $entityLabel),
-            sprintf(__('Quantite vendue : %s', 'creditalert'), $credit['quantity_sold']),
-            sprintf(__('Quantite consommee : %s', 'creditalert'), $credit['quantity_used']),
-            sprintf(__('Consommation : %s%% (seuil %s%%)', 'creditalert'), $percentage, $threshold),
-            sprintf(__('Statut : %s', 'creditalert'), $statusLabel),
-        ];
-
-        if (!empty($credit['end_date'])) {
-            $bodyLines[] = sprintf(__('Date de fin : %s', 'creditalert'), $credit['end_date']);
-        }
+        $mail = self::buildMail([
+            '##credit.client##'     => $entityShort,
+            '##credit.entity##'     => $entityLabel,
+            '##credit.name##'       => (string) $credit['client_label'],
+            '##credit.used##'       => (string) $credit['quantity_used'],
+            '##credit.sold##'       => (string) $credit['quantity_sold'],
+            '##credit.percentage##' => str_replace('.', ',', (string) $percentage),
+            '##credit.threshold##'  => (string) $threshold,
+            '##credit.status##'     => $statusLabel,
+            '##credit.enddate##'    => $endDate !== false ? date('d/m/Y', $endDate) : '',
+        ]);
 
         // File d'attente des notifications de GLPI, envoi immédiat comme avant. Une ligne par destinataire, rattachée à
         // l'entité du crédit (toujours chargeable, même plugin Crédit désactivé).
@@ -223,8 +217,9 @@ class PluginCreditalertAlertTask extends CommonDBTM
             'items_id'    => (int) $credit['entities_id'],
             'entities_id' => (int) $credit['entities_id'],
             'event'       => 'plugin_creditalert_' . strtolower($status),
-            'subject'     => $subject,
-            'text'        => implode(PHP_EOL, $bodyLines),
+            'subject'     => $mail['subject'],
+            'text'        => $mail['text'],
+            'html'        => $mail['html'],
             'to'          => array_map(static fn($recipient): array => [(string) $recipient, ''], $recipients),
             'from'        => !empty($sender['email']) ? [(string) $sender['email'], (string) ($sender['name'] ?? '')] : null,
         ], true);
@@ -234,5 +229,50 @@ class PluginCreditalertAlertTask extends CommonDBTM
             return false;
         }
         return true;
+    }
+
+    /**
+     * Mail d'alerte : modèle choisi dans les réglages ; absent ou vide, texte du plugin.
+     *
+     * @param array<string,string> $tags balise => valeur, en texte simple
+     * @return array ['subject' => string, 'text' => string, 'html' => string]
+     */
+    public static function buildMail(array $tags): array
+    {
+        $mail = PluginCreditalertConfig::mailDefs()['alert'];
+        $row  = PluginCreditalertMailtemplate::translation((int) (PluginCreditalertConfig::getConfig()['notificationtemplates_id'] ?? 0));
+        if ($row !== null) {
+            if ((string) $row['subject'] !== '') {
+                $mail['subject'] = (string) $row['subject'];
+            }
+            if ((string) $row['content_text'] !== '' || (string) $row['content_html'] !== '') {
+                $mail['text'] = (string) $row['content_text'];
+                $mail['html'] = (string) $row['content_html'];
+            }
+        }
+        foreach (array_keys($tags, '', true) as $tag) {
+            $mail['text'] = self::dropEmptyTag($mail['text'], $tag, false);
+            $mail['html'] = self::dropEmptyTag($mail['html'], $tag, true);
+        }
+
+        $html = strtr($mail['html'], array_map('htmlescape', $tags));
+        $text = strtr($mail['text'], $tags);
+        return [
+            'subject' => strtr($mail['subject'], $tags),
+            'text'    => $text !== '' ? $text : PluginCreditalertMailtemplate::text($html),
+            'html'    => $html,
+        ];
+    }
+
+    /**
+     * Balise sans valeur : retire la ligne (« libellé, valeur » d'un tableau en HTML, du texte sinon) où elle est la
+     * seule balise. Ailleurs, elle ne donne rien.
+     */
+    private static function dropEmptyTag(string $content, string $tag, bool $html): string
+    {
+        $tag = preg_quote($tag, '~');
+        return preg_replace($html
+            ? '~<tr\b[^>]*>(?:(?!</?tr\b|##).)*</td>(?:(?!</?tr\b|##).)*+' . $tag . '(?:(?!</?tr\b|##).)*+</tr>~is'
+            : '~^(?:(?!##).)*+' . $tag . '(?:(?!##).)*+(?:\R|\z)~m', '', $content) ?? $content;
     }
 }

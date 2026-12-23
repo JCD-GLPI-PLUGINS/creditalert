@@ -17,7 +17,21 @@
                {{ fields.textareaField('notification_emails', config.notification_emails, __('Destinataires', 'creditalert'), {
                   rows: 2, helper: __('Séparez les adresses par des virgules.', 'creditalert'),
                }) }}
+               {{ fields.dropdownField('NotificationTemplate', 'notificationtemplates_id', config.notificationtemplates_id ?? 0, __('Modèle du mail', 'creditalert'), {
+                  display_emptychoice: 1, emptylabel: '-----', entity_restrict: 0,
+                  helper: __('Se modifie dans Configuration → Notifications → Modèles de notifications.', 'creditalert'),
+               }) }}
             </div>
+            <details>
+               <summary class="btn btn-outline-secondary">{{ __('Balises du mail', 'creditalert') }}</summary>
+               <div class="table-responsive mt-2">
+                  <table class="table table-sm align-middle mb-0"><tbody>
+                     {% for tag, label in mail_tags %}
+                        <tr><td><code>{{ tag }}</code></td><td>{{ label }}</td></tr>
+                     {% endfor %}
+                  </tbody></table>
+               </div>
+            </details>
          </div>
       </div>
 

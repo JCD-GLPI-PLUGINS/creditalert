@@ -44,6 +44,7 @@ Une seule ligne (la première).
 |---|---|---|
 | `alert_threshold` | 80 | Seuil global (%). |
 | `notification_emails` | vide | Destinataires généraux, séparés par des virgules. |
+| `notificationtemplates_id` | modèle du plugin | Modèle du mail d'alerte ; 0 = texte du plugin. |
 | `credit_table`, `consumption_table` | `glpi_plugin_credit_entities`, `glpi_plugin_credit_tickets` | Tables du plugin Crédit. |
 | `field_sold`, `field_used`, `field_entity`, `field_client`, `field_fk_usage` | `quantity`, `consumed`, `entities_id`, `name`, `plugin_credit_entities_id` | Colonnes du plugin Crédit (obligatoires). |
 | `field_end_date`, `field_is_active`, `field_ticket` | `end_date`, `is_active`, `tickets_id` | Colonnes facultatives (vide : pas d'expiration, tous actifs, `tickets_id`). |
@@ -100,6 +101,7 @@ Les identifiants négatifs sont ignorés par les actions de masse.
 | `glpi_profilerights` | Droit `plugin_creditalert`. |
 | `glpi_crontasks` | Tâche `creditalert` (`GlpiPlugin\Creditalert\AlertTask`). |
 | `glpi_queuednotifications` | Mails d'alerte. |
+| `glpi_notificationtemplates`, `glpi_notificationtemplatetranslations` | Modèle « Alerte de crédit », supprimé à la désinstallation. |
 | `glpi_savedsearches` (+ `_users`, `_alerts`) | Recherches sauvegardées des trois listes, supprimées à la désinstallation. |
 | `glpi_displaypreferences` | Colonnes par défaut de la synthèse (utilisateur 0) ; supprimées à la désinstallation. |
 | `glpi_tickets`, `glpi_tickettasks`, `glpi_itilcategories`, `glpi_entities` | Lecture (listes, exports). |

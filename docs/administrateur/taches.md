@@ -45,8 +45,9 @@ flowchart TD
 - **Quand** : une alerte repart seulement si quelque chose a changé pour le crédit depuis la dernière : statut,
   pourcentage, quantité consommée, seuil, date de fin. Chaque nouvelle consommation sur un crédit au-dessus du seuil
   renvoie donc l'alerte.
-- **Le mail** : texte simple. Objet `[CreditAlert] [<client>] <Avertissement ou Surconsommation> - <nom du crédit>` ;
-  le préfixe `[CreditAlert]` est gardé tel quel pour vos règles de messagerie. Un exemple complet est dans le
+- **Le mail** : objet `[CreditAlert] [<client>] <Avertissement ou Surconsommation> - <nom du crédit>` ; le préfixe
+  `[CreditAlert]` est gardé tel quel pour vos règles de messagerie. Le texte se modifie dans son modèle GLPI : voir
+  [Le mail d'alerte](configuration.md#le-mail-dalerte). Un exemple est dans le
   [guide utilisateur](../utilisateur/alertes.md).
 
 ## Par où passent les mails

@@ -30,6 +30,7 @@ class PluginCreditalertInstall
                     `id` int $keySign NOT NULL auto_increment,
                     `alert_threshold` int NOT NULL DEFAULT 80,
                     `notification_emails` text,
+                    `notificationtemplates_id` int $keySign NOT NULL DEFAULT '0',
                     `credit_table` varchar(255) NOT NULL DEFAULT 'glpi_plugin_credit_entities',
                     `consumption_table` varchar(255) NOT NULL DEFAULT 'glpi_plugin_credit_tickets',
                     `field_sold` varchar(255) NOT NULL DEFAULT 'quantity',
@@ -70,6 +71,9 @@ SQL;
             }
             if (!$DB->fieldExists($configTable, 'export_filename_include_entity')) {
                 $migration->addField($configTable, 'export_filename_include_entity', 'bool', ['value' => 0]);
+            }
+            if (!$DB->fieldExists($configTable, 'notificationtemplates_id')) {
+                $migration->addField($configTable, 'notificationtemplates_id', 'fkey', ['after' => 'notification_emails']);
             }
             // Cleanup: ticket transfer config moved to the dedicated 'tickettransfer' plugin.
             foreach (['change_status_on_transfer', 'transfer_status', 'allow_pref_status', 'allow_modal_status'] as $obsoleteField) {
@@ -170,7 +174,49 @@ SQL;
 
         $migration->executeMigration();
 
+        self::installMailTemplate();
+
         return true;
+    }
+
+    /**
+     * Modèle du mail d'alerte : créé à l'installation et choisi dans les réglages s'il n'y en a aucun. À la mise à
+     * jour, un modèle encore dans un texte livré avant reçoit le texte actuel ; un modèle modifié est gardé.
+     */
+    private static function installMailTemplate(): void
+    {
+        global $DB;
+
+        $configTable = 'glpi_plugin_creditalert_configs';
+        if (!$DB->fieldExists($configTable, 'notificationtemplates_id', false)) {
+            return;
+        }
+
+        $def = PluginCreditalertConfig::mailDefs()['alert'];
+        $ids = PluginCreditalertConfig::mailTemplateIds();
+        if ($ids === []) {
+            // Type « Action automatique » : l'alerte vient d'une tâche, et GLPI n'a pas de modèle pour une entité.
+            $id = PluginCreditalertMailtemplate::create('Alerte de crédit', 'CronTask', PluginCreditalertConfig::MAIL_TEMPLATE_COMMENT, $def);
+            if ($id <= 0) {
+                return;
+            }
+            $ids = [$id];
+        }
+
+        $config = $DB->request([
+            'SELECT' => ['id', 'notificationtemplates_id'],
+            'FROM'   => $configTable,
+            'LIMIT'  => 1,
+        ])->current();
+        $chosen = (int) ($config['notificationtemplates_id'] ?? 0);
+
+        foreach (array_unique(array_merge($ids, [$chosen])) as $id) {
+            PluginCreditalertMailtemplate::upgrade([['id' => $id] + $def]);
+        }
+
+        if (is_array($config) && ($chosen === 0 || countElementsInTable('glpi_notificationtemplates', ['id' => $chosen]) === 0)) {
+            $DB->update($configTable, ['notificationtemplates_id' => $ids[0]], ['id' => (int) $config['id']]);
+        }
     }
 
     /**
@@ -186,6 +232,12 @@ SQL;
             if (preg_match("/inc.(.+)\.class.php/", $filepath) !== 0) {
                 include_once $filepath;
             }
+        }
+
+        // Modèle de mail créé par le plugin, avec ses traductions
+        foreach (PluginCreditalertConfig::mailTemplateIds() as $templateId) {
+            $DB->delete('glpi_notificationtemplatetranslations', ['notificationtemplates_id' => $templateId]);
+            $DB->delete('glpi_notificationtemplates', ['id' => $templateId]);
         }
 
         $migration = new Migration(PLUGIN_CREDITALERT_VERSION);
